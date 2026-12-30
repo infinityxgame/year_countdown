@@ -771,3 +771,5 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
   .shortcuts-modal h2 { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .shortcuts-overlay { animation: none; } }
+
+.fullscreen-mode .theme-rail { display: none; }
