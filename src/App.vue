@@ -21,124 +21,104 @@ type DailyQuote = { id: string; text: string; author: string; sourceUrl: string 
 const dailyQuote = ref<DailyQuote | null>(null)
 const quoteLoading = ref(true)
 const quoteTranslations = ref<Partial<Record<Language, string>>>({})
-const quoteSources = ref<Partial<Record<Language, string>>>({})
 const translationReady = ref(false)
-let quoteLoadRequestId = 0
-
-const quoteLanguageCodes: Record<Language, string> = {
-  es: 'es', en: 'en', fr: 'fr', pt: 'pt', it: 'it', de: 'de',
-  'zh-CN': 'cn', ja: 'jp', ru: 'ru',
-}
+const translationPromises = new Map<Language, Promise<void>>()
 
 const displayedQuoteText = computed(() =>
   dailyQuote.value ? quoteTranslations.value[language.value] ?? dailyQuote.value.text : '',
 )
 
-const displayedQuoteSource = computed(() =>
-  dailyQuote.value ? quoteSources.value[language.value] ?? dailyQuote.value.sourceUrl : '',
-)
+const translationLanguageCodes: Record<Language, string> = {
+  es: 'es', en: 'en', fr: 'fr', pt: 'pt', it: 'it', de: 'de',
+  'zh-CN': 'zh-CN', ja: 'ja', ru: 'ru',
+}
 
-async function loadLocalizedQuoteVersions(quote: DailyQuote) {
-  const languagesToLoad = Object.entries(quoteLanguageCodes) as [Language, string][]
-  const results = await Promise.allSettled(languagesToLoad.map(async ([locale, code]) => {
-    const url = new URL(`https://behindthequotes.com/api/v1/quotes/${quote.id}`)
-    url.searchParams.set('lang', code)
-    url.searchParams.set('ref', 'year_countdown')
-    const response = await fetch(url)
-    if (!response.ok) throw new Error(`Quote unavailable in ${locale}`)
-    const data = await response.json()
-    const item = data.items?.[0] ?? data.item ?? data
-    if (typeof item.title !== 'string' || !item.title.trim()) throw new Error('Localized quote missing')
-    return { locale, text: item.title.trim(), sourceUrl: typeof item.url === 'string' ? item.url : quote.sourceUrl }
-  }))
+function quoteCacheKey(quote: DailyQuote, locale: Language): string {
+  return `year-countdown-quote:${encodeURIComponent(quote.text)}:${locale}`
+}
 
-  const texts: Partial<Record<Language, string>> = {}
-  const sources: Partial<Record<Language, string>> = {}
-  for (const result of results) {
-    if (result.status === 'fulfilled') {
-      texts[result.value.locale] = result.value.text
-      sources[result.value.locale] = result.value.sourceUrl
-    }
+async function translateQuote(quote: DailyQuote, locale: Language): Promise<void> {
+  if (locale === 'es' || quoteTranslations.value[locale]) return
+  const cached = localStorage.getItem(quoteCacheKey(quote, locale))
+  if (cached) {
+    quoteTranslations.value[locale] = cached
+    return
   }
-  if (!texts.es) texts.es = quote.text
-  if (!sources.es) sources.es = quote.sourceUrl
-  quoteTranslations.value = texts
-  quoteSources.value = sources
-  translationReady.value = true
+  const existing = translationPromises.get(locale)
+  if (existing) return existing
+
+  const task = (async () => {
+    try {
+      const params = new URLSearchParams({ q: quote.text, langpair: `es|${translationLanguageCodes[locale]}` })
+      const response = await fetch(`https://api.mymemory.translated.net/get?${params.toString()}`)
+      if (!response.ok) throw new Error('Translation service unavailable')
+      const data = await response.json()
+      const translated = data.responseData?.translatedText
+      if (typeof translated !== 'string' || !translated.trim()) return
+      quoteTranslations.value[locale] = translated.trim()
+      localStorage.setItem(quoteCacheKey(quote, locale), translated.trim())
+    } catch {
+      // Keep the original quote visible if translation is unavailable.
+    } finally {
+      translationPromises.delete(locale)
+    }
+  })()
+  translationPromises.set(locale, task)
+  return task
+}
+
+async function preloadQuoteTranslations(quote: DailyQuote): Promise<void> {
+  const locales = Object.keys(translationLanguageCodes).filter((locale) => locale !== 'es') as Language[]
+  await Promise.allSettled(locales.map((locale) => translateQuote(quote, locale)))
 }
 
 async function loadDailyQuote() {
-  const requestId = ++quoteLoadRequestId
   quoteLoading.value = true
   translationReady.value = false
   quoteTranslations.value = {}
-  quoteSources.value = {}
-
+  translationPromises.clear()
   try {
-    const url = new URL('https://behindthequotes.com/api/v1/quotes/today')
-    url.searchParams.set('lang', 'es')
-    url.searchParams.set('ref', 'year_countdown')
-    const response = await fetch(url)
-    if (!response.ok) throw new Error('Behind the Quotes unavailable')
+    const params = new URLSearchParams({
+      action: 'parse', page: 'Wikiquote:Frase del día/Frase del día',
+      prop: 'text', format: 'json', formatversion: '2', origin: '*',
+    })
+    const response = await fetch(`https://es.wikiquote.org/w/api.php?${params.toString()}`)
+    if (!response.ok) throw new Error('Wikiquote unavailable')
     const data = await response.json()
-    const item = data.items?.find((entry: any) =>
-      typeof entry.id === 'string' && typeof entry.title === 'string' && entry.title.trim().length > 12
-      && typeof entry.speaker?.name === 'string' && entry.speaker.name.trim(),
-    )
-    if (!item) throw new Error('No attributed daily quote available')
-    const quote: DailyQuote = {
-      id: item.id,
-      text: item.title.trim(),
-      author: item.speaker.name.trim(),
-      sourceUrl: item.url,
-    }
-    if (requestId !== quoteLoadRequestId) return
-    dailyQuote.value = quote
-    await loadLocalizedQuoteVersions(quote)
-  } catch {
-    // Wikiquote remains the final fallback when the daily quote API is unavailable.
-    try {
-      const params = new URLSearchParams({
-        action: 'parse',
-        page: 'Wikiquote:Frase del día/Frase del día',
-        prop: 'text',
-        format: 'json',
-        formatversion: '2',
-        origin: '*',
-      })
-      const response = await fetch('https://es.wikiquote.org/w/api.php?' + params.toString())
-      if (!response.ok) throw new Error('Wikiquote unavailable')
-      const data = await response.json()
-      const parsed = document.createElement('div')
-      parsed.innerHTML = data.parse?.text ?? ''
-      parsed.querySelectorAll('sup, .mw-editsection, style, script').forEach((node) => node.remove())
-      const rows = Array.from(parsed.querySelectorAll('.mw-parser-output table tr'))
-      const selected = rows.map((row) => {
+    const parsed = document.createElement('div')
+    parsed.innerHTML = data.parse?.text ?? ''
+    parsed.querySelectorAll('sup, .mw-editsection, style, script').forEach((node) => node.remove())
+
+    const selected = Array.from(parsed.querySelectorAll('.mw-parser-output table tr'))
+      .map((row) => {
         const cells = Array.from(row.querySelectorAll('td, th'))
-        const values = cells.map((cell) => (cell.textContent ?? '').replace(/\\s+/g, ' ').trim())
+        const values = cells.map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
         const text = (values.find((value) => value.length > 12 && /[«“»”]/.test(value))
           ?? values.find((value) => value.length > 20 && /[.!?…]$/.test(value)) ?? '')
           .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
         const author = values.find((value) => isValidAuthor(value, text)) ?? ''
         const authorLink = Array.from(row.querySelectorAll('a')).find((link) =>
-          (link.textContent ?? '').replace(/\\s+/g, ' ').trim() === author,
+          (link.textContent ?? '').replace(/\s+/g, ' ').trim() === author,
         ) as HTMLAnchorElement | undefined
         const sourceUrl = authorLink?.getAttribute('href')
           ? new URL(authorLink.getAttribute('href')!, 'https://es.wikiquote.org').toString()
           : 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_d%C3%ADa/Frase_del_d%C3%ADa'
         return { text, author, sourceUrl }
-      }).find((candidate) => candidate.text.length > 12 && isValidAuthor(candidate.author, candidate.text))
-      if (!selected) throw new Error('No attributed Wikiquote entry')
-      dailyQuote.value = { id: 'wikiquote-daily', ...selected }
-      quoteTranslations.value = { es: selected.text }
-      quoteSources.value = { es: selected.sourceUrl }
-      translationReady.value = true
-    } catch {
-      dailyQuote.value = null
-      translationReady.value = true
-    }
+      })
+      .find((candidate) => candidate.text.length > 12 && isValidAuthor(candidate.author, candidate.text))
+
+    if (!selected) throw new Error('No attributed Wikiquote entry')
+    const quote: DailyQuote = { id: 'wikiquote-daily', ...selected }
+    dailyQuote.value = quote
+    quoteTranslations.value = { es: quote.text }
+    translationReady.value = true
+    quoteLoading.value = false
+    void preloadQuoteTranslations(quote)
+  } catch {
+    dailyQuote.value = null
+    translationReady.value = true
   } finally {
-    if (requestId === quoteLoadRequestId) quoteLoading.value = false
+    quoteLoading.value = false
   }
 }
 
@@ -212,6 +192,7 @@ watch(language, (value) => {
   localStorage.setItem('year-countdown-language', value)
   languageMenuOpen.value = false
   document.documentElement.lang = value
+  if (dailyQuote.value) void translateQuote(dailyQuote.value, value)
 })
 
 watch(theme, (value) => {
