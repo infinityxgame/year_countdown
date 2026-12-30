@@ -88,7 +88,7 @@ button, a { font: inherit; }
 .progress-marker { position: absolute; top: 50%; width: 9px; height: 9px; border: 2px solid #d8caff; border-radius: 50%; background: #a98bff; box-shadow: 0 0 12px rgba(184,156,255,.9); transform: translate(-50%, -50%); }
 .progress-foot { margin-top: 10px; color: #626276; font: 8px var(--mono); letter-spacing: .12em; }
 
-.footer { min-height: 72px; border-top: 1px solid rgba(255,255,255,.075); color: #9290a5; font: 10px var(--mono); letter-spacing: .13em; }
+.footer { min-height: 72px; justify-content: center; border-top: 1px solid rgba(255,255,255,.075); color: #9290a5; font: 10px var(--mono); letter-spacing: .13em; }
 .footer-center { display: flex; align-items: center; gap: 8px; color: #c0b5df; font-size: 11px; }
 .footer-center i { width: 5px; height: 5px; border-radius: 50%; background: #a98bff; box-shadow: 0 0 9px #a98bff; }
 .footer-center b { color: #625c76; font-weight: 400; }
