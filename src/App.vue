@@ -10,7 +10,7 @@ const now = ref(new Date())
 type ThemeName = 'violet' | 'ocean' | 'rose' | 'light'
 const theme = ref<ThemeName>('violet')
 
-type DailyQuote = { text: string; author: string; work: string; sourceUrl: string }
+type DailyQuote = { text: string; author: string }
 const dailyQuote = ref<DailyQuote | null>(null)
 const quoteLoading = ref(true)
 const quoteError = ref(false)
@@ -41,13 +41,11 @@ async function loadDailyQuote() {
       ?? cellTexts.find((value) => value.length > 20) ?? '')
       .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
     const author = cellTexts.find((value) => value.length > 2 && value !== text && !/[«“»”]/.test(value))
-      || 'Wikiquote en español'
+      || 'Autor desconocido'
     if (!text) throw new Error('No se encontró una cita')
     dailyQuote.value = {
       text,
       author,
-      work: 'Frase del día · Wikiquote',
-      sourceUrl: 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_día',
     }
   } catch {
     quoteError.value = true
@@ -106,11 +104,11 @@ const countdown = computed<CountdownPart[]>(() => {
 })
 
 const dateLabel = computed(() => new Intl.DateTimeFormat('es', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
+  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
 }).format(now.value))
+const nextYearDateLabel = computed(() => new Intl.DateTimeFormat('es', {
+  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+}).format(new Date(year.value + 1, 0, 1)))
 
 const particles = Array.from({ length: 34 }, (_, index) => ({
   id: index,
@@ -189,8 +187,10 @@ onUnmounted(() => {
       </div>
 
       <div class="countdown-intro">
-        <p class="countdown-kicker">EL PRÓXIMO CAPÍTULO COMIENZA EN</p>
+        <p class="today-label">HOY ES</p>
         <p class="countdown-date">{{ dateLabel }}</p>
+        <p class="countdown-kicker">EL PRÓXIMO CAPÍTULO COMIENZA EL</p>
+        <p class="countdown-next-date">{{ nextYearDateLabel }}</p>
       </div>
 
       <div class="countdown-grid" role="timer" aria-label="Tiempo restante para Año Nuevo">
@@ -229,17 +229,13 @@ onUnmounted(() => {
 
       <section class="daily-quote" aria-label="Frase del día">
         <div class="quote-heading"><span class="quote-ornament">“</span> FRASE DEL DÍA</div>
-        <p v-if="quoteLoading" class="quote-status">Consultando Wikiquote…</p>
+        <p v-if="quoteLoading" class="quote-status">Cargando frase…</p>
         <p v-else-if="quoteError || !dailyQuote" class="quote-status">La frase del día no está disponible en este momento.</p>
         <template v-else>
           <blockquote>{{ dailyQuote.text }}</blockquote>
           <div class="quote-attribution">
             <span class="quote-author">{{ dailyQuote.author }}</span>
-            <span class="quote-work">{{ dailyQuote.work }}</span>
           </div>
-          <a class="quote-source" :href="dailyQuote.sourceUrl" target="_blank" rel="noreferrer">
-            VER EN WIKIQUOTE <span aria-hidden="true">↗</span>
-          </a>
         </template>
       </section>
     </section>
