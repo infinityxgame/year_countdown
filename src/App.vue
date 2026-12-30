@@ -23,6 +23,8 @@ type Language = keyof typeof translations
 const language = ref<Language>('es')
 const languageMenuOpen = ref(false)
 const t = computed(() => translations[language.value])
+const startDateLabel = computed(() => new Intl.DateTimeFormat(language.value, { day: '2-digit', month: 'short' }).format(new Date(year.value, 0, 1)).toUpperCase())
+const endDateLabel = computed(() => new Intl.DateTimeFormat(language.value, { day: '2-digit', month: 'short' }).format(new Date(year.value, 11, 31)).toUpperCase())
 
 type DailyQuote = { text: string; author: string }
 const dailyQuote = ref<DailyQuote | null>(null)
@@ -147,6 +149,7 @@ const particles = Array.from({ length: 34 }, (_, index) => ({
 watch(language, (value) => {
   localStorage.setItem('year-countdown-language', value)
   languageMenuOpen.value = false
+  document.documentElement.lang = value
 })
 
 watch(theme, (value) => {
@@ -156,6 +159,7 @@ watch(theme, (value) => {
 onMounted(() => {
   const savedLanguage = localStorage.getItem('year-countdown-language') as Language | null
   if (savedLanguage && savedLanguage in translations) language.value = savedLanguage
+  document.documentElement.lang = language.value
 
   const savedTheme = localStorage.getItem('year-countdown-theme') as ThemeName | null
   if (savedTheme && ['violet', 'ocean', 'rose', 'light'].includes(savedTheme)) {
@@ -246,7 +250,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <section class="year-progress" aria-label="Progreso del año">
+      <section class="year-progress"  :aria-label="t.yearProgress">
         <div class="progress-heading">
           <span>{{ t.yearProgress }}</span>
           <span class="progress-number">{{ progressLabel }}<small>%</small></span>
@@ -265,8 +269,8 @@ onUnmounted(() => {
           <span class="progress-marker" :style="{ left: `${progressPercent}%` }"></span>
         </div>
         <div class="progress-foot">
-          <span>01 ENE {{ year }}</span>
-          <span>31 DIC {{ year }}</span>
+          <span>{{ startDateLabel }} {{ year }}</span>
+          <span>{{ endDateLabel }} {{ year }}</span>
         </div>
       </section>
 
