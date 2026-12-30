@@ -33,16 +33,16 @@ async function loadDailyQuote() {
     const parsed = document.createElement('div')
     parsed.innerHTML = data.parse?.text ?? ''
     parsed.querySelectorAll('sup, .mw-editsection, style, script').forEach((node) => node.remove())
-    const blocks = Array.from(parsed.querySelectorAll('table, blockquote, p, li'))
-      .map((node) => (node.textContent ?? '').replace(/\\s+/g, ' ').trim())
-      .filter((value) => value.length > 12 && value.length < 500)
-    const quoteBlock = blocks.find((value) => /[«“”»]/.test(value))
-      ?? blocks.find((value) => value.length > 25)
-    if (!quoteBlock) throw new Error('No se encontró una cita')
-    const clean = quoteBlock.replace(/^[«“]/, '').replace(/[»”]$/, '').trim()
-    const authorMatch = clean.match(/(?:—|–|\|)\s*([^—–|]+)$/)
-    const text = authorMatch ? clean.slice(0, authorMatch.index).trim() : clean
-    const author = authorMatch?.[1]?.trim() || 'Wikiquote en español'
+    const rows = Array.from(parsed.querySelectorAll('.mw-parser-output table tr'))
+    const quoteRow = rows.find((row) => /[«“]/.test(row.textContent ?? ''))
+    const cells = quoteRow ? Array.from(quoteRow.querySelectorAll('td, th')) : []
+    const cellTexts = cells.map((cell) => (cell.textContent ?? '').replace(/\\s+/g, ' ').trim())
+    const text = (cellTexts.find((value) => value.length > 12 && /[«“»”]/.test(value))
+      ?? cellTexts.find((value) => value.length > 20) ?? '')
+      .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
+    const author = cellTexts.find((value) => value.length > 2 && value !== text && !/[«“»”]/.test(value))
+      || 'Wikiquote en español'
+    if (!text) throw new Error('No se encontró una cita')
     dailyQuote.value = {
       text,
       author,
