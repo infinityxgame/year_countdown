@@ -112,57 +112,33 @@ function extractDailyQuote(html: string): Omit<DailyQuote, 'id'> | null {
   parsed.querySelectorAll('sup, .mw-editsection, style, script, .reference').forEach((node) => node.remove())
 
   const root = parsed.querySelector('.mw-parser-output') ?? parsed
-  const rows = Array.from(root.querySelectorAll('tr'))
-  for (let index = 0; index < rows.length; index += 1) {
-    const row = rows[index]
-    const cells = Array.from(row.querySelectorAll('td, th'))
-    const values = cells.map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
-    const quoteText = (values.find((value) => value.length > 12 && /[«“»”]/.test(value))
-      ?? values.find((value) => value.length > 20 && /[.!?…]$/.test(value)) ?? '')
-      .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
-    if (!quoteText) continue
+  const sourceUrl = 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_d%C3%ADa/Frase_del_d%C3%ADa'
 
-    // Wikiquote may put the attribution in the row immediately after the quote.
-    const attributionRows = rows.slice(index, index + 3)
-    const authorLink = attributionRows.flatMap((item) => Array.from(item.querySelectorAll('a')))
-      .find((link) => isValidAuthor(link.textContent ?? '', quoteText)) as HTMLAnchorElement | undefined
-    const author = authorLink?.textContent?.replace(/\s+/g, ' ').trim()
-      ?? values.find((value) => isValidAuthor(value, quoteText)) ?? ''
-    if (!isValidAuthor(author, quoteText)) continue
+  // The daily quote is explicitly enclosed by Wikiquote's opening and closing quotation marks.
+  // Extract only the text between those marks; never treat the author's biography as a quote.
+  const candidates = Array.from(root.querySelectorAll('tr, blockquote, p'))
+  for (const candidate of candidates) {
+    const rawText = (candidate.textContent ?? '').replace(/\s+/g, ' ').trim()
+    const match = rawText.match(/[«“]([^«»“”]{15,700})[»”]/)
+    if (!match) continue
 
-    const href = authorLink?.getAttribute('href')
+    const text = match[1].replace(/\s+/g, ' ').trim()
+    const authorLink = Array.from(candidate.querySelectorAll('a')).find((link) =>
+      isValidAuthor(link.textContent ?? '', text)
+      && !/^(caballero|español)$/i.test((link.textContent ?? '').trim()),
+    ) as HTMLAnchorElement | undefined
+    if (!authorLink) continue
+
+    const author = (authorLink.textContent ?? '').replace(/\s+/g, ' ').trim()
+    const href = authorLink.getAttribute('href')
     return {
-      text: quoteText,
+      text,
       author,
-      sourceUrl: href ? new URL(href, 'https://es.wikiquote.org').toString()
-        : 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_d%C3%ADa/Frase_del_d%C3%ADa',
+      sourceUrl: href ? new URL(href, 'https://es.wikiquote.org').toString() : sourceUrl,
     }
   }
 
-  // Fallback for Wikiquote page layouts that no longer use a table.
-  const quoteNode = Array.from(root.querySelectorAll('blockquote, p, dd, li'))
-    .find((node) => {
-      const value = (node.textContent ?? '').replace(/\s+/g, ' ').trim()
-      return value.length > 20 && value.length < 700 && /[«“”]/.test(value)
-    })
-  if (!quoteNode) return null
-
-  const text = (quoteNode.textContent ?? '').replace(/\s+/g, ' ')
-    .replace(/^[\s«“]+/, '').replace(/[\s»”]+$/, '').trim()
-  const nearby = [quoteNode.nextElementSibling, quoteNode.parentElement?.nextElementSibling]
-    .filter((node): node is Element => node instanceof Element)
-  const authorLink = nearby.flatMap((node) => Array.from(node.querySelectorAll('a')))
-    .find((link) => isValidAuthor(link.textContent ?? '', text))
-  const author = (authorLink?.textContent ?? '').replace(/\s+/g, ' ').trim()
-  if (!isValidAuthor(author, text)) return null
-
-  return {
-    text,
-    author,
-    sourceUrl: authorLink?.getAttribute('href')
-      ? new URL(authorLink.getAttribute('href')!, 'https://es.wikiquote.org').toString()
-      : 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_d%C3%ADa/Frase_del_d%C3%ADa',
-  }
+  return null
 }
 
 async function loadDailyQuote() {
