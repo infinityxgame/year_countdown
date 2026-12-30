@@ -64,10 +64,7 @@ button, a { font: inherit; }
 .year-lockup { margin: 0 auto 49px; }
 .year-number { display: flex; align-items: center; justify-content: center; gap: .015em; height: clamp(145px, 22vw, 250px); overflow: hidden; color: #f6f3ff; font-size: clamp(132px, 21.4vw, 246px); font-weight: 800; line-height: .92; letter-spacing: -.095em; font-variant-numeric: tabular-nums; text-shadow: 0 8px 55px rgba(160,130,255,.13); }
 .year-static { display: inline-block; }
-.digit-window { position: relative; display: inline-block; align-self: stretch; width: .61em; overflow: hidden; }
-.digit { position: absolute; left: 0; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; transition: none; will-change: transform, opacity; }
-.current-digit { top: 0; }
-.incoming-digit { top: 0; color: #bba5ff; text-shadow: 0 0 55px rgba(164,130,255,.4); }
+.year-highlight { color: #bba5ff; text-shadow: 0 0 55px rgba(164,130,255,.4); }
 .year-caption { display: flex; align-items: center; justify-content: center; gap: 13px; margin-top: 20px; color: #77758b; font: 9px var(--mono); letter-spacing: .24em; }
 .caption-rule { width: 34px; background: linear-gradient(90deg, transparent, rgba(169,139,255,.6)); }
 .caption-rule:last-child { transform: rotate(180deg); }
