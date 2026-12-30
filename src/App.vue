@@ -205,11 +205,10 @@ onUnmounted(() => {
         <span>{{ t.brand.split(' ')[0] }}<span class="brand-light">{{ t.brand.split(' ')[1] }}</span></span>
       </a>
       <div class="header-actions">
-        <span class="header-year">{{ year }}</span>
         <div class="language-picker">
           <button class="language-trigger" type="button" :aria-label="t.language" :aria-expanded="languageMenuOpen" @click="languageMenuOpen = !languageMenuOpen">
-            <span class="language-flag">{{ languages.find((item) => item.id === language)?.flag }}</span>
-            <span class="language-code">{{ language }}</span><span class="language-chevron">⌄</span>
+            <span v-if="language === 'en'" class="language-code language-code-english">EN</span>
+            <span v-else class="language-flag">{{ languages.find((item) => item.id === language)?.flag }}</span>
           </button>
           <div v-if="languageMenuOpen" class="language-menu" role="menu" :aria-label="t.language">
             <button v-for="item in languages" :key="item.id" type="button" role="menuitemradio" :aria-checked="language === item.id" :class="['language-option', { selected: language === item.id }]" @click="language = item.id">
