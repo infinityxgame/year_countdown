@@ -110,7 +110,6 @@ onUnmounted(() => {
         <span class="brand-mark"><span></span><span></span><span></span></span>
         <span>YEAR<span class="brand-light">COUNTDOWN</span></span>
       </a>
-      <div class="live-indicator"><span class="live-dot"></span> EN TIEMPO REAL</div>
     </header>
 
     <section class="hero" aria-label="Cuenta atrás para el próximo año">
