@@ -100,7 +100,7 @@ async function translateQuote(quote: DailyQuote, locale: Language): Promise<void
 }
 
 function isValidAuthor(value: string, quoteText: string): boolean {
-  const author = value.replace(/\\s+/g, ' ').trim()
+  const author = value.replace(/\s+/g, ' ').trim()
   if (author.length < 3 || author.length > 90 || author === quoteText) return false
   if (/[«“»”]/.test(author)) return false
   return !/^(autor desconocido|anónimo|anonimo|desconocido|wikiquote|fuente|referencias?|editar)$/i.test(author)
@@ -113,20 +113,23 @@ function extractDailyQuote(html: string): Omit<DailyQuote, 'id'> | null {
 
   const root = parsed.querySelector('.mw-parser-output') ?? parsed
   const rows = Array.from(root.querySelectorAll('tr'))
-  for (const row of rows) {
+  for (let index = 0; index < rows.length; index += 1) {
+    const row = rows[index]
     const cells = Array.from(row.querySelectorAll('td, th'))
-    const values = cells.map((cell) => (cell.textContent ?? '').replace(/\\s+/g, ' ').trim())
+    const values = cells.map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
     const quoteText = (values.find((value) => value.length > 12 && /[«“»”]/.test(value))
       ?? values.find((value) => value.length > 20 && /[.!?…]$/.test(value)) ?? '')
       .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
     if (!quoteText) continue
 
-    const author = values.find((value) => isValidAuthor(value, quoteText)) ?? ''
+    // Wikiquote may put the attribution in the row immediately after the quote.
+    const attributionRows = rows.slice(index, index + 3)
+    const authorLink = attributionRows.flatMap((item) => Array.from(item.querySelectorAll('a')))
+      .find((link) => isValidAuthor(link.textContent ?? '', quoteText)) as HTMLAnchorElement | undefined
+    const author = authorLink?.textContent?.replace(/\s+/g, ' ').trim()
+      ?? values.find((value) => isValidAuthor(value, quoteText)) ?? ''
     if (!isValidAuthor(author, quoteText)) continue
 
-    const authorLink = Array.from(row.querySelectorAll('a')).find((link) =>
-      (link.textContent ?? '').replace(/\\s+/g, ' ').trim() === author,
-    ) as HTMLAnchorElement | undefined
     const href = authorLink?.getAttribute('href')
     return {
       text: quoteText,
@@ -139,18 +142,18 @@ function extractDailyQuote(html: string): Omit<DailyQuote, 'id'> | null {
   // Fallback for Wikiquote page layouts that no longer use a table.
   const quoteNode = Array.from(root.querySelectorAll('blockquote, p, dd, li'))
     .find((node) => {
-      const value = (node.textContent ?? '').replace(/\\s+/g, ' ').trim()
+      const value = (node.textContent ?? '').replace(/\s+/g, ' ').trim()
       return value.length > 20 && value.length < 700 && /[«“”]/.test(value)
     })
   if (!quoteNode) return null
 
-  const text = (quoteNode.textContent ?? '').replace(/\\s+/g, ' ')
-    .replace(/^[\\s«“]+/, '').replace(/[\\s»”]+$/, '').trim()
+  const text = (quoteNode.textContent ?? '').replace(/\s+/g, ' ')
+    .replace(/^[\s«“]+/, '').replace(/[\s»”]+$/, '').trim()
   const nearby = [quoteNode.nextElementSibling, quoteNode.parentElement?.nextElementSibling]
     .filter((node): node is Element => node instanceof Element)
   const authorLink = nearby.flatMap((node) => Array.from(node.querySelectorAll('a')))
     .find((link) => isValidAuthor(link.textContent ?? '', text))
-  const author = (authorLink?.textContent ?? '').replace(/\\s+/g, ' ').trim()
+  const author = (authorLink?.textContent ?? '').replace(/\s+/g, ' ').trim()
   if (!isValidAuthor(author, text)) return null
 
   return {
