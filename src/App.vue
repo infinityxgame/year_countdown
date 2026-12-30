@@ -411,6 +411,7 @@ onUnmounted(() => {
         <span>{{ t.brand.split(' ')[0] }}<span class="brand-light">{{ t.brand.split(' ')[1] }}</span></span>
       </a>
       <div class="header-actions">
+        <button class="shortcuts-trigger" type="button" :aria-label="shortcuts.help" :title="shortcuts.help" @click="shortcutsOpen = true"><span aria-hidden="true">⌨</span></button>
         <button class="fullscreen-trigger" type="button" :aria-label="fullscreenLabel" :title="fullscreenLabel" @click="toggleFullscreen"><span aria-hidden="true">⛶</span></button>
         <div class="language-picker">
           <button class="language-trigger" type="button" :aria-label="t.language" :aria-expanded="languageMenuOpen" @click="languageMenuOpen = !languageMenuOpen">
