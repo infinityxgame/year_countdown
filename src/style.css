@@ -493,3 +493,40 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
   .time-label { font-size: clamp(8px, 2.1vw, 10px); letter-spacing: .03em; }
   .quote-author { font-size: 11px; }
 }
+
+
+/* Stronger supporting typography for progress and footer */
+.progress-heading {
+  color: #d0cbe0;
+  font: 800 12px/1.4 'Manrope', sans-serif;
+  letter-spacing: .12em;
+}
+.progress-foot {
+  color: #aaa5bb;
+  font: 800 11px/1.4 'Manrope', sans-serif;
+  letter-spacing: .09em;
+}
+.footer {
+  color: #d0cbe0;
+  font: 800 12px/1.4 'Manrope', sans-serif;
+  letter-spacing: .09em;
+}
+.footer-center {
+  font-family: 'DM Mono', monospace;
+  font-weight: 600;
+}
+.theme-light .progress-heading { color: #403653; }
+.theme-light .progress-foot { color: #51476e; }
+.theme-light .footer { color: #403653; }
+
+@media (max-width: 700px) {
+  .progress-heading { font-size: 10px; letter-spacing: .07em; }
+  .progress-foot { font-size: 9px; letter-spacing: .04em; }
+  .footer { font-size: 9px; letter-spacing: .015em; }
+  .footer-center { font-size: 9px; }
+}
+@media (max-width: 390px) {
+  .progress-heading { font-size: 9px; }
+  .progress-foot { font-size: 8px; }
+  .footer { font-size: 8px; }
+}
