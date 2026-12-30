@@ -237,3 +237,80 @@ button, a { font: inherit; }
   .theme-control > span { display: none; }
   .theme-select { max-width: 130px; }
 }
+
+
+/* Compact viewport-first layout */
+html, body, #app { width: 100%; height: 100%; min-height: 100%; }
+body { overflow: hidden; }
+.page-shell { height: 100svh; min-height: 540px; padding: 0 clamp(22px, 6vw, 86px); }
+.topbar { height: 58px; flex: 0 0 58px; border: 0; }
+.header-year { color: #88899c; font: 10px var(--mono); letter-spacing: .16em; }
+.hero { flex: 1; width: min(100%, 850px); min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 8px 0 12px; }
+.year-lockup { margin: 0 auto 20px; }
+.year-number { height: clamp(105px, 20vh, 170px); font-size: clamp(100px, 18vh, 174px); }
+.year-caption { margin-top: 8px; }
+.countdown-intro { margin-bottom: 12px; }
+.countdown-kicker { font-size: 10px; }
+.countdown-date { font-size: 10px; }
+.countdown-grid { width: min(100%, 630px); }
+.time-value { font-size: clamp(27px, 4.2vh, 39px); }
+.time-label { margin-top: 4px; font-size: 8px; }
+.year-progress { width: min(100%, 630px); margin-top: 24px; }
+.progress-heading { margin-bottom: 8px; }
+.progress-foot { margin-top: 7px; }
+.daily-quote { width: min(100%, 630px); margin-top: 20px; padding: 13px 22px 12px; }
+.daily-quote blockquote { margin: 8px auto 6px; font-size: clamp(14px, 1.9vh, 18px); line-height: 1.35; }
+.quote-source { margin-top: 8px; }
+.quote-status { margin: 10px 0 2px; color: #a9a4bd; font: 10px var(--mono); }
+.footer { min-height: 42px; flex: 0 0 42px; border: 0; font-size: 9px; }
+.theme-rail { position: absolute; z-index: 5; top: 50%; right: clamp(14px, 2.2vw, 32px); display: flex; flex-direction: column; gap: 13px; transform: translateY(-50%); }
+.theme-dot { display: grid; width: 25px; height: 25px; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; background: rgba(255,255,255,.06); cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.theme-dot span { width: 13px; height: 13px; border-radius: 50%; background: var(--dot-color); box-shadow: 0 0 12px color-mix(in srgb, var(--dot-color) 45%, transparent); }
+.theme-dot:hover { transform: scale(1.12); }
+.theme-dot.active { border-color: var(--dot-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot-color) 20%, transparent); }
+.theme-light .theme-dot { border-color: rgba(40,30,70,.25); }
+.theme-light .theme-dot.active { border-color: var(--dot-color); }
+.theme-light .quote-status { color: #625b78; }
+@media (max-height: 700px) and (min-width: 701px) {
+  .topbar { height: 44px; flex-basis: 44px; }
+  .year-number { height: 100px; font-size: 104px; }
+  .year-lockup { margin-bottom: 12px; }
+  .year-progress { margin-top: 16px; }
+  .daily-quote { margin-top: 13px; padding: 9px 18px; }
+  .footer { min-height: 34px; flex-basis: 34px; }
+}
+@media (max-width: 700px) {
+  body { overflow: hidden; }
+  .page-shell { height: 100svh; min-height: 0; padding: 0 25px 0 16px; }
+  .topbar { height: 52px; flex-basis: 52px; }
+  .hero { padding: 4px 0 8px; }
+  .year-number { height: clamp(95px, 17vh, 135px); font-size: clamp(96px, 17vh, 138px); }
+  .year-lockup { margin-bottom: 16px; }
+  .countdown-kicker { font-size: 9px; }
+  .countdown-grid { width: 100%; }
+  .time-value { font-size: clamp(21px, 6vw, 32px); }
+  .time-separator { right: -3px; font-size: 20px; }
+  .time-label { font-size: 6px; letter-spacing: .02em; }
+  .year-progress { margin-top: 20px; }
+  .daily-quote { margin-top: 18px; padding: 12px 13px; }
+  .daily-quote blockquote { font-size: 14px; }
+  .theme-rail { right: 8px; gap: 10px; }
+  .theme-dot { width: 22px; height: 22px; }
+  .theme-dot span { width: 11px; height: 11px; }
+  .footer { min-height: 38px; flex-basis: 38px; gap: 8px; font-size: 7px; letter-spacing: .03em; }
+  .footer-center { font-size: 9px; }
+}
+@media (max-width: 380px) {
+  .page-shell { padding-left: 12px; padding-right: 25px; }
+  .year-number { height: 88px; font-size: 91px; }
+  .time-value { font-size: 19px; }
+  .time-label { font-size: 5px; }
+  .daily-quote blockquote { font-size: 13px; }
+}
+@media (max-height: 680px) and (max-width: 700px) {
+  .year-number { height: 78px; font-size: 84px; }
+  .year-lockup { margin-bottom: 10px; }
+  .year-progress { margin-top: 14px; }
+  .daily-quote { margin-top: 12px; padding: 8px 12px; }
+  .footer { min-height: 30px; flex-basis: 30px; }
+}
