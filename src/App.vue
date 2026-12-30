@@ -28,6 +28,17 @@ const fullscreenLabels: Record<Language, { enter: string; exit: string }> = {
 }
 const seoMetadata: Record<Language, [string, string]> = {"es":["Year Countdown — Cada segundo cuenta","Descubre cuánto falta para que termine el año. Sigue la cuenta atrás de Año Nuevo y el progreso del año en tiempo real."],"en":["Year Countdown — Every second counts","See how long remains until the year ends. Follow the New Year countdown and live year progress."],"fr":["Year Countdown — Chaque seconde compte","Découvrez le temps restant avant la fin de l’année. Suivez le compte à rebours du Nouvel An et la progression de l’année en direct."],"pt":["Year Countdown — Cada segundo conta","Veja quanto falta para o fim do ano. Acompanhe a contagem regressiva para o Ano Novo e o progresso do ano em tempo real."],"it":["Year Countdown — Ogni secondo conta","Scopri quanto manca alla fine dell’anno. Segui il conto alla rovescia per il nuovo anno e l’avanzamento dell’anno in tempo reale."],"de":["Year Countdown — Jede Sekunde zählt","Sieh, wie viel Zeit bis zum Jahresende bleibt. Verfolge den Countdown bis Neujahr und den Jahresfortschritt in Echtzeit."],"zh-CN":["Year Countdown — 珍惜每一秒","查看距离新年还有多长时间，实时了解新年倒计时和年度进度。"],"ja":["Year Countdown — 一秒一秒を大切に","新年までの残り時間と一年の進捗をリアルタイムで確認できます。"],"ru":["Year Countdown — Каждая секунда на счету","Узнайте, сколько осталось до конца года. Следите за обратным отсчётом до Нового года и прогрессом года в реальном времени."]}
 const fullscreenLabel = computed(() => isFullscreen.value ? fullscreenLabels[language.value].exit : fullscreenLabels[language.value].enter)
+const fullscreenExitHint: Record<Language, string> = {
+  es: 'Para salir de la pantalla completa, presiona ESC',
+  en: 'Press ESC to exit fullscreen',
+  fr: 'Appuyez sur Échap pour quitter le plein écran',
+  pt: 'Pressione ESC para sair da tela cheia',
+  it: 'Premi ESC per uscire dallo schermo intero',
+  de: 'Drücke ESC, um den Vollbildmodus zu verlassen',
+  'zh-CN': '按 ESC 键退出全屏',
+  ja: 'ESCキーを押して全画面表示を終了',
+  ru: 'Нажмите ESC, чтобы выйти из полноэкранного режима',
+}
 const t = computed(() => translations[language.value])
 const startDateLabel = computed(() => new Intl.DateTimeFormat(language.value, { day: '2-digit', month: 'short' }).format(new Date(year.value, 0, 1)).toUpperCase())
 const endDateLabel = computed(() => new Intl.DateTimeFormat(language.value, { day: '2-digit', month: 'short' }).format(new Date(year.value, 11, 31)).toUpperCase())
@@ -442,6 +453,7 @@ onUnmounted(() => {
     </nav>
 
     <footer class="footer">
+      <span v-if="isFullscreen" class="fullscreen-exit-hint">{{ fullscreenExitHint[language] }}</span>
       <span class="footer-center"><i></i> {{ year }} <b>—</b> {{ year + 1 }}</span>
     </footer>
   </main>
