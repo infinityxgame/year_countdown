@@ -4,7 +4,7 @@ const messages = {
   "language": "Idioma",
   "currentYear": "Año actual",
   "yearCaption": "UN AÑO EN MOVIMIENTO",
-  "nextChapter": "EL PRÓXIMO CAPÍTULO COMIENZA EL",
+  "nextChapter": "EL PRÓXIMO CAPÍTULO COMIENZA EN",
   "months": "MESES",
   "month": "MES",
   "days": "DÍAS",
