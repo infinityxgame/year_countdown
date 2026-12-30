@@ -629,22 +629,6 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
   margin-left: 7px;
 }
 
-/* Time-of-day atmosphere */
-.page-shell .ambient-one {
-  background: var(--ambient-primary, #704bd4);
-  opacity: var(--ambient-opacity, .16);
-  transition: background 2.5s ease, opacity 2.5s ease;
-}
-.page-shell .ambient-two {
-  background: var(--ambient-secondary, #3157a9);
-  opacity: calc(var(--ambient-opacity, .16) * .72);
-  transition: background 2.5s ease, opacity 2.5s ease;
-}
-.time-dawn .ambient-grid, .time-sunset .ambient-grid { opacity: .24; }
-.time-day .ambient-grid { opacity: .16; }
-.time-dawn .particle, .time-sunset .particle { animation-duration: 19s; }
-.time-day .particle { opacity: .45; }
-.time-night .particle { opacity: .7; }
 
 /* Fullscreen controls and focused presentation */
 .fullscreen-trigger {
@@ -668,5 +652,5 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
   .fullscreen-mode .year-number { font-size: clamp(112px, 20vh, 170px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-shell .ambient-one, .page-shell .ambient-two, .fullscreen-trigger { transition: none; }
+  .page-shell .ambient-one, .fullscreen-trigger { transition: none; }
 }
