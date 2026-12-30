@@ -699,3 +699,75 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
     letter-spacing: .01em;
   }
 }
+
+
+/* Keyboard shortcuts and help dialog */
+.shortcuts-trigger {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  margin-right: 9px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 8px;
+  color: #e8e3f6;
+  background: rgba(255,255,255,.055);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.shortcuts-trigger:hover { border-color: var(--theme-accent, #a98bff); background: rgba(255,255,255,.1); transform: scale(1.04); }
+.shortcuts-trigger:focus-visible { outline: 2px solid var(--theme-accent, #a98bff); outline-offset: 3px; }
+.theme-light .shortcuts-trigger { color: #38314f; border-color: rgba(74,57,119,.2); background: rgba(255,255,255,.55); }
+.fullscreen-mode .shortcuts-trigger { display: none; }
+.shortcuts-overlay {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(5, 4, 12, .72);
+  backdrop-filter: blur(12px);
+  animation: shortcuts-fade-in .18s ease-out;
+}
+.shortcuts-modal {
+  position: relative;
+  width: min(100%, 430px);
+  padding: 34px 34px 27px;
+  border: 1px solid rgba(169,139,255,.24);
+  border-radius: 18px;
+  color: #eeeaf8;
+  background: linear-gradient(145deg, rgba(31,27,48,.98), rgba(16,15,25,.98));
+  box-shadow: 0 24px 80px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.04);
+}
+.shortcuts-eyebrow { margin: 0 0 8px; color: var(--theme-accent, #bba5ff); font: 700 9px var(--mono); letter-spacing: .2em; }
+.shortcuts-modal h2 { margin: 0 0 25px; font: 700 23px/1.2 'Manrope', sans-serif; letter-spacing: -.03em; }
+.shortcuts-close {
+  position: absolute; top: 13px; right: 15px; width: 30px; height: 30px;
+  border: 0; border-radius: 7px; color: #c8c1d8; background: transparent;
+  font-size: 24px; line-height: 1; cursor: pointer;
+}
+.shortcuts-close:hover { color: #fff; background: rgba(255,255,255,.08); }
+.shortcut-list { display: grid; gap: 9px; }
+.shortcut-row { display: flex; align-items: center; gap: 15px; min-height: 34px; color: #d5d0e2; font: 500 12px 'Manrope', sans-serif; }
+.shortcut-keys { display: flex; min-width: 55px; }
+.shortcut-row kbd {
+  display: inline-grid; min-width: 31px; height: 28px; place-items: center; padding: 0 8px;
+  border: 1px solid rgba(255,255,255,.16); border-bottom-width: 2px; border-radius: 6px;
+  color: #f3efff; background: rgba(255,255,255,.07); font: 700 11px var(--mono);
+}
+.shortcuts-dismiss { margin: 22px 0 0; color: #9690aa; font: 10px/1.5 'Manrope', sans-serif; text-align: center; }
+.theme-light .shortcuts-modal { color: #302a47; border-color: rgba(74,57,119,.2); background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(241,238,250,.99)); }
+.theme-light .shortcut-row { color: #51476e; }
+.theme-light .shortcut-row kbd { color: #403653; border-color: rgba(74,57,119,.2); background: rgba(118,85,201,.07); }
+.theme-light .shortcuts-close { color: #716b83; }
+.theme-light .shortcuts-dismiss { color: #716b83; }
+@keyframes shortcuts-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 700px) {
+  .shortcuts-trigger { width: 32px; height: 32px; margin-right: 7px; }
+  .shortcuts-modal { padding: 30px 23px 23px; }
+  .shortcuts-modal h2 { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .shortcuts-overlay { animation: none; } }
