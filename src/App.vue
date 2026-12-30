@@ -19,7 +19,11 @@ const yearProgress = computed(() => {
 const progressPercent = computed(() => yearProgress.value * 100)
 const progressLabel = computed(() => progressPercent.value.toFixed(6))
 const nextDigit = computed(() => String((year.value + 1) % 10))
-const currentDigit = computed(() => String(year.value % 10))
+const yearDigits = computed(() => String(year.value).padStart(4, '0').split('').map((digit, index) => ({
+  current: digit,
+  next: String(year.value + 1).padStart(4, '0')[index],
+  changing: digit !== String(year.value + 1).padStart(4, '0')[index],
+})))
 const yearTransform = computed(() => `translate3d(0, ${yearProgress.value * 100}%, 0)`)
 const nextTransform = computed(() => `translate3d(0, ${(yearProgress.value - 1) * 100}%, 0)`)
 
@@ -122,13 +126,13 @@ onUnmounted(() => {
 
       <div class="year-lockup">
         <div class="year-number" aria-label="Año actual">
-          <span class="year-static">{{ Math.floor(year / 1000) }}</span>
-          <span class="year-static">{{ Math.floor(year / 100) % 10 }}</span>
-          <span class="year-static">{{ Math.floor(year / 10) % 10 }}</span>
-          <span class="digit-window">
-            <span class="digit current-digit" :style="{ transform: yearTransform, opacity: 1 - yearProgress * 0.92 }">{{ currentDigit }}</span>
-            <span class="digit incoming-digit" :style="{ transform: nextTransform, opacity: Math.max(0, yearProgress) }">{{ nextDigit }}</span>
-          </span>
+          <template v-for="(digit, index) in yearDigits" :key="index">
+            <span v-if="!digit.changing" class="year-static">{{ digit.current }}</span>
+            <span v-else class="digit-window">
+              <span class="digit current-digit" :style="{ transform: yearTransform, opacity: 1 - yearProgress * 0.92 }">{{ digit.current }}</span>
+              <span class="digit incoming-digit" :style="{ transform: nextTransform, opacity: Math.max(0, yearProgress) }">{{ digit.next }}</span>
+            </span>
+          </template>
         </div>
         <div class="year-caption">
           <span class="caption-rule"></span>
