@@ -356,7 +356,7 @@ function detectBrowserLanguage(): Language {
   const preferences = navigator.languages?.length ? navigator.languages : [navigator.language]
   for (const preference of preferences) {
     const locale = preference.toLowerCase().replace(/_/g, '-')
-    if (locale === 'zh' || locale.startsWith('zh-')) return 'zh-CN'
+    if (locale === 'zh' || locale === 'zh-cn' || locale.startsWith('zh-hans')) return 'zh-CN'
     const exact = (Object.keys(translations) as Language[]).find(
       (supported) => supported.toLowerCase() === locale,
     )
