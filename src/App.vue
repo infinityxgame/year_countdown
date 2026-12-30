@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { quotes } from './data/quotes'
 
 type CountdownPart = {
   value: string
@@ -7,6 +8,15 @@ type CountdownPart = {
 }
 
 const now = ref(new Date())
+type ThemeName = 'violet' | 'ocean' | 'rose' | 'light'
+const theme = ref<ThemeName>('violet')
+
+const dailyQuote = computed(() => {
+  const date = now.value
+  const start = new Date(date.getFullYear(), 0, 0)
+  const dayOfYear = Math.floor((date.getTime() - start.getTime()) / 86_400_000)
+  return quotes[(dayOfYear - 1) % quotes.length]
+})
 let clock: ReturnType<typeof setInterval> | undefined
 
 const year = computed(() => now.value.getFullYear())
@@ -73,7 +83,16 @@ const particles = Array.from({ length: 34 }, (_, index) => ({
   size: `${index % 5 === 0 ? 3 : 2}px`,
 }))
 
+watch(theme, (value) => {
+  localStorage.setItem('year-countdown-theme', value)
+})
+
 onMounted(() => {
+  const savedTheme = localStorage.getItem('year-countdown-theme') as ThemeName | null
+  if (savedTheme && ['violet', 'ocean', 'rose', 'light'].includes(savedTheme)) {
+    theme.value = savedTheme
+  }
+
   clock = setInterval(() => {
     now.value = new Date()
   }, 250)
@@ -85,7 +104,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="page-shell">
+  <main :class="['page-shell', `theme-${theme}`]">
     <div class="ambient ambient-one" aria-hidden="true"></div>
     <div class="ambient ambient-two" aria-hidden="true"></div>
     <div class="ambient-grid" aria-hidden="true"></div>
@@ -110,6 +129,15 @@ onUnmounted(() => {
         <span class="brand-mark"><span></span><span></span><span></span></span>
         <span>YEAR<span class="brand-light">COUNTDOWN</span></span>
       </a>
+      <label class="theme-control">
+        <span>TEMA</span>
+        <select v-model="theme" class="theme-select" aria-label="Seleccionar tema visual">
+          <option value="violet">Violeta espacial</option>
+          <option value="ocean">Azul eléctrico</option>
+          <option value="rose">Rojo carmesí</option>
+          <option value="light">Claro</option>
+        </select>
+      </label>
     </header>
 
     <section class="hero" aria-label="Cuenta atrás para el próximo año">
@@ -167,6 +195,18 @@ onUnmounted(() => {
           <span>01 ENE {{ year }}</span>
           <span>31 DIC {{ year }}</span>
         </div>
+      </section>
+
+      <section class="daily-quote" aria-label="Frase del día">
+        <div class="quote-heading"><span class="quote-ornament">“</span> FRASE DEL DÍA</div>
+        <blockquote>{{ dailyQuote.text }}</blockquote>
+        <div class="quote-attribution">
+          <span class="quote-author">{{ dailyQuote.author }}</span>
+          <span class="quote-work">{{ dailyQuote.work }}</span>
+        </div>
+        <a class="quote-source" :href="dailyQuote.sourceUrl" target="_blank" rel="noreferrer">
+          CONSULTAR REFERENCIA <span aria-hidden="true">↗</span>
+        </a>
       </section>
     </section>
 
