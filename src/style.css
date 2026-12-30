@@ -628,3 +628,45 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
 .language-option .language-check {
   margin-left: 7px;
 }
+
+/* Time-of-day atmosphere */
+.page-shell .ambient-one {
+  background: var(--ambient-primary, #704bd4);
+  opacity: var(--ambient-opacity, .16);
+  transition: background 2.5s ease, opacity 2.5s ease;
+}
+.page-shell .ambient-two {
+  background: var(--ambient-secondary, #3157a9);
+  opacity: calc(var(--ambient-opacity, .16) * .72);
+  transition: background 2.5s ease, opacity 2.5s ease;
+}
+.time-dawn .ambient-grid, .time-sunset .ambient-grid { opacity: .24; }
+.time-day .ambient-grid { opacity: .16; }
+.time-dawn .particle, .time-sunset .particle { animation-duration: 19s; }
+.time-day .particle { opacity: .45; }
+.time-night .particle { opacity: .7; }
+
+/* Fullscreen controls and focused presentation */
+.fullscreen-trigger {
+  display: inline-grid; width: 34px; height: 34px; place-items: center; margin-right: 10px;
+  border: 1px solid rgba(255,255,255,.13); border-radius: 8px; color: #e8e3f6;
+  background: rgba(255,255,255,.055); font-size: 21px; line-height: 1; cursor: pointer;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.fullscreen-trigger:hover { border-color: var(--theme-accent, #a98bff); background: rgba(255,255,255,.1); transform: scale(1.04); }
+.fullscreen-trigger:focus-visible { outline: 2px solid var(--theme-accent, #a98bff); outline-offset: 3px; }
+.theme-light .fullscreen-trigger { color: #38314f; border-color: rgba(74,57,119,.2); background: rgba(255,255,255,.55); }
+.page-shell.fullscreen-mode { width: 100%; min-height: 100vh; height: 100vh; padding-left: clamp(36px, 8vw, 150px); padding-right: clamp(36px, 8vw, 150px); }
+.fullscreen-mode .topbar { height: 42px; flex-basis: 42px; }
+.fullscreen-mode .hero { width: min(100%, 1100px); }
+.fullscreen-mode .year-number { font-size: clamp(160px, 27vh, 260px); }
+.fullscreen-mode .countdown-grid, .fullscreen-mode .year-progress, .fullscreen-mode .daily-quote { width: min(100%, 850px); }
+.fullscreen-mode .time-value { font-size: clamp(42px, 6vh, 68px); }
+.fullscreen-mode .theme-rail { right: clamp(16px, 3vw, 48px); }
+@media (max-width: 700px) {
+  .fullscreen-trigger { width: 32px; height: 32px; margin-right: 7px; }
+  .fullscreen-mode .year-number { font-size: clamp(112px, 20vh, 170px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-shell .ambient-one, .page-shell .ambient-two, .fullscreen-trigger { transition: none; }
+}
