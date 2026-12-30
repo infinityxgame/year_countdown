@@ -12,18 +12,26 @@ A real-time year countdown built with Vue 3, TypeScript and Vite.
 
 ## Development
 
-Requirements: Node.js 20.19+ or 22.12+.
+Requirements: Node.js 20.19+ or 22.12+, and pnpm 10.28.2 (or Corepack).
 
 ```sh
-npm install
-npm run dev
+corepack pnpm install
+corepack pnpm dev
+```
+
+You can also enable pnpm through Corepack once and then use `pnpm` directly:
+
+```sh
+corepack enable
+pnpm install
+pnpm dev
 ```
 
 ## Production build
 
 ```sh
-npm run build
-npm run preview
+pnpm build
+pnpm preview
 ```
 
 ## Stack
@@ -31,4 +39,5 @@ npm run preview
 - Vue 3
 - TypeScript
 - Vite
+- pnpm
 - CSS animations
