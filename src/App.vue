@@ -18,7 +18,6 @@ const yearProgress = computed(() => {
 })
 const progressPercent = computed(() => yearProgress.value * 100)
 const progressLabel = computed(() => progressPercent.value.toFixed(6))
-const nextDigit = computed(() => String((year.value + 1) % 10))
 const yearDigits = computed(() => String(year.value).padStart(4, '0').split('').map((digit, index) => ({
   current: digit,
   next: String(year.value + 1).padStart(4, '0')[index],
