@@ -22,7 +22,7 @@ const dailyQuote = ref<DailyQuote | null>(null)
 const quoteLoading = ref(true)
 
 function isValidAuthor(value: string, quoteText: string): boolean {
-  const author = value.replace(/\\s+/g, ' ').trim()
+  const author = value.replace(/\s+/g, ' ').trim()
   if (author.length < 3 || author.length > 90 || author === quoteText) return false
   if (/[«“»”]/.test(author)) return false
   return !/^(autor desconocido|anónimo|anonimo|desconocido|wikiquote|fuente|referencias?|editar)$/i.test(author)
@@ -49,7 +49,7 @@ async function loadDailyQuote() {
     const candidates = Array.from(parsed.querySelectorAll('.mw-parser-output table tr'))
       .map((row) => {
         const cells = Array.from(row.querySelectorAll('td, th'))
-        const cellTexts = cells.map((cell) => (cell.textContent ?? '').replace(/\\s+/g, ' ').trim())
+        const cellTexts = cells.map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
         const text = (cellTexts.find((value) => value.length > 12 && /[«“»”]/.test(value))
           ?? cellTexts.find((value) => value.length > 20 && /[.!?…]$/.test(value)) ?? '')
           .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
