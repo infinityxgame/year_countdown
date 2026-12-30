@@ -209,8 +209,7 @@ async function loadDailyQuote() {
     }
   } finally {
     quoteLoading.value = false
-    void translateDailyQuote()
-  }
+    }
 }
 let clock: ReturnType<typeof setInterval> | undefined
 
