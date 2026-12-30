@@ -13,8 +13,9 @@ const theme = ref<ThemeName>('violet')
 
 const dailyQuote = computed(() => {
   const date = now.value
-  const start = new Date(date.getFullYear(), 0, 0)
-  const dayOfYear = Math.floor((date.getTime() - start.getTime()) / 86_400_000)
+  const today = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+  const yearStartUtc = Date.UTC(date.getFullYear(), 0, 1)
+  const dayOfYear = Math.floor((today - yearStartUtc) / 86_400_000) + 1
   return quotes[(dayOfYear - 1) % quotes.length]
 })
 let clock: ReturnType<typeof setInterval> | undefined
