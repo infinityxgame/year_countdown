@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { quotes } from './data/quotes'
 
 type CountdownPart = {
   value: string
@@ -11,13 +10,51 @@ const now = ref(new Date())
 type ThemeName = 'violet' | 'ocean' | 'rose' | 'light'
 const theme = ref<ThemeName>('violet')
 
-const dailyQuote = computed(() => {
-  const date = now.value
-  const today = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
-  const yearStartUtc = Date.UTC(date.getFullYear(), 0, 1)
-  const dayOfYear = Math.floor((today - yearStartUtc) / 86_400_000) + 1
-  return quotes[(dayOfYear - 1) % quotes.length]
-})
+type DailyQuote = { text: string; author: string; work: string; sourceUrl: string }
+const dailyQuote = ref<DailyQuote | null>(null)
+const quoteLoading = ref(true)
+const quoteError = ref(false)
+
+async function loadDailyQuote() {
+  quoteLoading.value = true
+  quoteError.value = false
+  try {
+    const params = new URLSearchParams({
+      action: 'parse',
+      page: 'Wikiquote:Frase del día/Frase del día',
+      prop: 'text',
+      format: 'json',
+      formatversion: '2',
+      origin: '*',
+    })
+    const response = await fetch('https://es.wikiquote.org/w/api.php?' + params.toString())
+    if (!response.ok) throw new Error('Wikiquote no disponible')
+    const data = await response.json()
+    const parsed = document.createElement('div')
+    parsed.innerHTML = data.parse?.text ?? ''
+    parsed.querySelectorAll('sup, .mw-editsection, style, script').forEach((node) => node.remove())
+    const blocks = Array.from(parsed.querySelectorAll('table, blockquote, p, li'))
+      .map((node) => (node.textContent ?? '').replace(/\\s+/g, ' ').trim())
+      .filter((value) => value.length > 12 && value.length < 500)
+    const quoteBlock = blocks.find((value) => /[«“”»]/.test(value))
+      ?? blocks.find((value) => value.length > 25)
+    if (!quoteBlock) throw new Error('No se encontró una cita')
+    const clean = quoteBlock.replace(/^[«“]/, '').replace(/[»”]$/, '').trim()
+    const authorMatch = clean.match(/(?:—|–|\|)\s*([^—–|]+)$/)
+    const text = authorMatch ? clean.slice(0, authorMatch.index).trim() : clean
+    const author = authorMatch?.[1]?.trim() || 'Wikiquote en español'
+    dailyQuote.value = {
+      text,
+      author,
+      work: 'Frase del día · Wikiquote',
+      sourceUrl: 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_día',
+    }
+  } catch {
+    quoteError.value = true
+  } finally {
+    quoteLoading.value = false
+  }
+}
 let clock: ReturnType<typeof setInterval> | undefined
 
 const year = computed(() => now.value.getFullYear())
@@ -94,6 +131,8 @@ onMounted(() => {
     theme.value = savedTheme
   }
 
+  void loadDailyQuote()
+
   clock = setInterval(() => {
     now.value = new Date()
   }, 250)
@@ -130,20 +169,10 @@ onUnmounted(() => {
         <span class="brand-mark"><span></span><span></span><span></span></span>
         <span>YEAR<span class="brand-light">COUNTDOWN</span></span>
       </a>
-      <label class="theme-control">
-        <span>TEMA</span>
-        <select v-model="theme" class="theme-select" aria-label="Seleccionar tema visual">
-          <option value="violet">Violeta espacial</option>
-          <option value="ocean">Azul eléctrico</option>
-          <option value="rose">Rojo carmesí</option>
-          <option value="light">Claro</option>
-        </select>
-      </label>
+      <span class="header-year">{{ year }}</span>
     </header>
 
     <section class="hero" aria-label="Cuenta atrás para el próximo año">
-      <p class="eyebrow"><span class="eyebrow-line"></span> EL TIEMPO NO SE DETIENE</p>
-
       <div class="year-lockup">
         <div class="year-number" aria-label="Año actual">
           <span
@@ -200,16 +229,24 @@ onUnmounted(() => {
 
       <section class="daily-quote" aria-label="Frase del día">
         <div class="quote-heading"><span class="quote-ornament">“</span> FRASE DEL DÍA</div>
-        <blockquote>{{ dailyQuote.text }}</blockquote>
-        <div class="quote-attribution">
-          <span class="quote-author">{{ dailyQuote.author }}</span>
-          <span class="quote-work">{{ dailyQuote.work }}</span>
-        </div>
-        <a class="quote-source" :href="dailyQuote.sourceUrl" target="_blank" rel="noreferrer">
-          CONSULTAR REFERENCIA <span aria-hidden="true">↗</span>
-        </a>
+        <p v-if="quoteLoading" class="quote-status">Consultando Wikiquote…</p>
+        <p v-else-if="quoteError || !dailyQuote" class="quote-status">La frase del día no está disponible en este momento.</p>
+        <template v-else>
+          <blockquote>{{ dailyQuote.text }}</blockquote>
+          <div class="quote-attribution">
+            <span class="quote-author">{{ dailyQuote.author }}</span>
+            <span class="quote-work">{{ dailyQuote.work }}</span>
+          </div>
+          <a class="quote-source" :href="dailyQuote.sourceUrl" target="_blank" rel="noreferrer">
+            VER EN WIKIQUOTE <span aria-hidden="true">↗</span>
+          </a>
+        </template>
       </section>
     </section>
+
+    <nav class="theme-rail" aria-label="Temas visuales">
+      <button v-for="option in [{ id: 'violet', label: 'Violeta espacial', color: '#a98bff' }, { id: 'ocean', label: 'Azul eléctrico', color: '#69baff' }, { id: 'rose', label: 'Rojo carmesí', color: '#ff6687' }, { id: 'light', label: 'Claro', color: '#f1eff8' }]" :key="option.id" type="button" :class="['theme-dot', { active: theme === option.id }]" :style="{ '--dot-color': option.color }" :aria-label="option.label" :aria-pressed="theme === option.id" @click="theme = option.id as ThemeName"><span></span></button>
+    </nav>
 
     <footer class="footer">
       <span>CADA SEGUNDO CUENTA.</span>
