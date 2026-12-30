@@ -122,13 +122,6 @@ const countdown = computed<CountdownPart[]>(() => {
   ]
 })
 
-const dateLabel = computed(() => new Intl.DateTimeFormat('es', {
-  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-}).format(now.value))
-const nextYearDateLabel = computed(() => new Intl.DateTimeFormat('es', {
-  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-}).format(new Date(year.value + 1, 0, 1)))
-
 const particles = Array.from({ length: 34 }, (_, index) => ({
   id: index,
   left: `${(index * 37 + 11) % 100}%`,
@@ -206,10 +199,7 @@ onUnmounted(() => {
       </div>
 
       <div class="countdown-intro">
-        <p class="today-label">HOY ES</p>
-        <p class="countdown-date">{{ dateLabel }}</p>
         <p class="countdown-kicker">EL PRÓXIMO CAPÍTULO COMIENZA EL</p>
-        <p class="countdown-next-date">{{ nextYearDateLabel }}</p>
       </div>
 
       <div class="countdown-grid" role="timer" aria-label="Tiempo restante para Año Nuevo">
