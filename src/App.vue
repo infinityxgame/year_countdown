@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { quotes } from './data/quotes'
 
 type CountdownPart = {
   value: string
@@ -14,6 +15,20 @@ type DailyQuote = { text: string; author: string }
 const dailyQuote = ref<DailyQuote | null>(null)
 const quoteLoading = ref(true)
 const quoteError = ref(false)
+
+function getAttributedFallback(): DailyQuote {
+  const day = new Date()
+  const dayIndex = Math.floor(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86_400_000)
+  const quote = quotes[((dayIndex % quotes.length) + quotes.length) % quotes.length]
+  return { text: quote.text, author: quote.author }
+}
+
+function isValidAuthor(value: string, quoteText: string): boolean {
+  const author = value.replace(/\\s+/g, ' ').trim()
+  if (author.length < 3 || author.length > 90 || author === quoteText) return false
+  if (/[«“»”]/.test(author)) return false
+  return !/^(autor desconocido|anónimo|anonimo|desconocido|wikiquote|fuente|referencias?|editar)$/i.test(author)
+}
 
 async function loadDailyQuote() {
   quoteLoading.value = true
@@ -33,22 +48,26 @@ async function loadDailyQuote() {
     const parsed = document.createElement('div')
     parsed.innerHTML = data.parse?.text ?? ''
     parsed.querySelectorAll('sup, .mw-editsection, style, script').forEach((node) => node.remove())
-    const rows = Array.from(parsed.querySelectorAll('.mw-parser-output table tr'))
-    const quoteRow = rows.find((row) => /[«“]/.test(row.textContent ?? ''))
-    const cells = quoteRow ? Array.from(quoteRow.querySelectorAll('td, th')) : []
-    const cellTexts = cells.map((cell) => (cell.textContent ?? '').replace(/\\s+/g, ' ').trim())
-    const text = (cellTexts.find((value) => value.length > 12 && /[«“»”]/.test(value))
-      ?? cellTexts.find((value) => value.length > 20) ?? '')
-      .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
-    const author = cellTexts.find((value) => value.length > 2 && value !== text && !/[«“»”]/.test(value))
-      || 'Autor desconocido'
-    if (!text) throw new Error('No se encontró una cita')
-    dailyQuote.value = {
-      text,
-      author,
-    }
+
+    const candidates = Array.from(parsed.querySelectorAll('.mw-parser-output table tr'))
+      .map((row) => {
+        const cells = Array.from(row.querySelectorAll('td, th'))
+        const cellTexts = cells.map((cell) => (cell.textContent ?? '').replace(/\\s+/g, ' ').trim())
+        const text = (cellTexts.find((value) => value.length > 12 && /[«“»”]/.test(value))
+          ?? cellTexts.find((value) => value.length > 20 && /[.!?…]$/.test(value)) ?? '')
+          .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
+        const author = cellTexts.find((value) => isValidAuthor(value, text)) ?? ''
+        return { text, author }
+      })
+      .filter((candidate) => candidate.text.length > 12 && isValidAuthor(candidate.author, candidate.text))
+
+    const selected = candidates[0]
+    if (!selected) throw new Error('No hay una frase con autor identificable')
+    dailyQuote.value = selected
   } catch {
-    quoteError.value = true
+    // Nunca mostramos citas anónimas: si la fuente diaria no aporta autor,
+    // usamos una cita editorial alternativa cuya atribución está definida.
+    dailyQuote.value = getAttributedFallback()
   } finally {
     quoteLoading.value = false
   }
@@ -230,7 +249,7 @@ onUnmounted(() => {
       <section class="daily-quote" aria-label="Frase del día">
         <div class="quote-heading"><span class="quote-ornament">“</span> FRASE DEL DÍA</div>
         <p v-if="quoteLoading" class="quote-status">Cargando frase…</p>
-        <p v-else-if="quoteError || !dailyQuote" class="quote-status">La frase del día no está disponible en este momento.</p>
+        <p v-else-if="!dailyQuote" class="quote-status">La frase del día no está disponible en este momento.</p>
         <template v-else>
           <blockquote>{{ dailyQuote.text }}</blockquote>
           <div class="quote-attribution">
