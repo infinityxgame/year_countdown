@@ -4,9 +4,11 @@ A real-time year countdown built with Vue 3, TypeScript and Vite.
 
 ## Features
 
-- Animated year display with a vertical transition between the current and next year's final digit.
+- Clear display of the current calendar year, without previewing or animating next year's digits.
 - Live countdown to the next January 1st: months, days, hours, minutes and seconds.
 - Year progress bar updated continuously, calculated using the actual length of the current year (including leap years).
+- Daily quotation from a curated local collection, with author attribution and a reference link.
+- Four visual themes: Space Violet, Electric Blue, Crimson and Light. The selected theme is remembered in the browser.
 - Animated atmospheric background built entirely with CSS; no stock photography.
 - Responsive layout and reduced-motion support.
 
