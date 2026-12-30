@@ -164,7 +164,7 @@ button, a { font: inherit; }
 
 /* Palette variants */
 .theme-ocean { --theme-accent: #69baff; }
-.theme-ocean .page-shell { background: radial-gradient(ellipse at 50% 43%, rgba(33,105,169,.2), transparent 44%), radial-gradient(ellipse at 50% 100%, rgba(20,69,112,.17), transparent 45%), #070d16; }
+.page-shell.theme-ocean { background: radial-gradient(ellipse at 50% 43%, rgba(33,105,169,.2), transparent 44%), radial-gradient(ellipse at 50% 100%, rgba(20,69,112,.17), transparent 45%), #070d16; }
 .theme-ocean .ambient-one { background: #2678c7; }
 .theme-ocean .ambient-two { background: #1a9cb0; }
 .theme-ocean .particle { background: #9ad9ff; box-shadow: 0 0 12px 2px rgba(89,181,255,.5); }
@@ -178,7 +178,7 @@ button, a { font: inherit; }
 .theme-ocean .progress-number { color: #c5e6ff; }
 
 .theme-rose { --theme-accent: #ff6687; }
-.theme-rose .page-shell { background: radial-gradient(ellipse at 50% 43%, rgba(151,35,75,.19), transparent 44%), radial-gradient(ellipse at 50% 100%, rgba(92,24,57,.17), transparent 45%), #10080e; }
+.page-shell.theme-rose { background: radial-gradient(ellipse at 50% 43%, rgba(151,35,75,.19), transparent 44%), radial-gradient(ellipse at 50% 100%, rgba(92,24,57,.17), transparent 45%), #10080e; }
 .theme-rose .ambient-one { background: #c52e68; }
 .theme-rose .ambient-two { background: #8f315e; }
 .theme-rose .particle { background: #ffb0c3; box-shadow: 0 0 12px 2px rgba(255,93,139,.45); }
@@ -192,7 +192,7 @@ button, a { font: inherit; }
 .theme-rose .progress-number { color: #ffd0dc; }
 
 .theme-light { --theme-accent: #7655c9; }
-.theme-light .page-shell { color: #25213a; background: radial-gradient(ellipse at 50% 43%, rgba(177,153,235,.2), transparent 45%), #f1eff8; }
+.page-shell.theme-light { color: #25213a; background: radial-gradient(ellipse at 50% 43%, rgba(177,153,235,.2), transparent 45%), #f1eff8; }
 .theme-light .ambient-one { background: #b7a0ef; opacity: .22; }
 .theme-light .ambient-two { background: #9ab6df; opacity: .2; }
 .theme-light .ambient-grid { opacity: .35; background-image: linear-gradient(rgba(76,61,117,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(76,61,117,.07) 1px, transparent 1px); }
