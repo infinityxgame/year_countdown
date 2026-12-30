@@ -20,6 +20,50 @@ const endDateLabel = computed(() => new Intl.DateTimeFormat(language.value, { da
 type DailyQuote = { text: string; author: string; sourceUrl: string }
 const dailyQuote = ref<DailyQuote | null>(null)
 const quoteLoading = ref(true)
+const translatedQuote = ref<string | null>(null)
+const translationCache = new Map<string, string>()
+let translationRequestId = 0
+
+const displayedQuoteText = computed(() =>
+  language.value === 'es' ? dailyQuote.value?.text ?? '' : translatedQuote.value ?? dailyQuote.value?.text ?? '',
+)
+
+const translationLanguages: Record<Language, string> = {
+  es: 'es', en: 'en', fr: 'fr', pt: 'pt', it: 'it', de: 'de',
+  'zh-CN': 'zh-CN', ja: 'ja', ru: 'ru',
+}
+
+async function translateDailyQuote() {
+  const quote = dailyQuote.value
+  const targetLanguage = translationLanguages[language.value]
+  const requestId = ++translationRequestId
+  translatedQuote.value = null
+  if (!quote || targetLanguage === 'es') return
+
+  const cacheKey = `${quote.text}::${targetLanguage}`
+  const cached = translationCache.get(cacheKey)
+  if (cached) {
+    translatedQuote.value = cached
+    return
+  }
+
+  try {
+    const params = new URLSearchParams({ q: quote.text, langpair: `es|${targetLanguage}` })
+    const response = await fetch(`https://api.mymemory.translated.net/get?${params.toString()}`)
+    if (!response.ok) throw new Error('Translation service unavailable')
+    const data = await response.json()
+    const translated = typeof data.responseData?.translatedText === 'string'
+      ? data.responseData.translatedText.trim()
+      : ''
+    if (data.responseStatus !== 200 || !translated || translated.toLowerCase() === 'null') {
+      throw new Error('Quote translation failed')
+    }
+    translationCache.set(cacheKey, translated)
+    if (requestId === translationRequestId) translatedQuote.value = translated
+  } catch {
+    if (requestId === translationRequestId) translatedQuote.value = quote.text
+  }
+}
 
 function isValidAuthor(value: string, quoteText: string): boolean {
   const author = value.replace(/\s+/g, ' ').trim()
@@ -70,12 +114,8 @@ async function loadDailyQuote() {
   } catch {
     // Segunda fuente online: mantiene las citas atribuidas sin depender de un catálogo local.
     try {
-      const languageCodes: Record<Language, string> = {
-        es: 'es', en: 'en', fr: 'fr', pt: 'pt', it: 'it', de: 'de',
-        'zh-CN': 'cn', ja: 'jp', ru: 'ru',
-      }
       const fallbackUrl = new URL('https://behindthequotes.com/api/v1/quotes/random')
-      fallbackUrl.searchParams.set('lang', languageCodes[language.value])
+      fallbackUrl.searchParams.set('lang', 'es')
       fallbackUrl.searchParams.set('count', '1')
       fallbackUrl.searchParams.set('ref', 'year_countdown')
       const fallbackResponse = await fetch(fallbackUrl)
@@ -92,6 +132,7 @@ async function loadDailyQuote() {
     }
   } finally {
     quoteLoading.value = false
+    void translateDailyQuote()
   }
 }
 let clock: ReturnType<typeof setInterval> | undefined
@@ -157,6 +198,7 @@ watch(language, (value) => {
   localStorage.setItem('year-countdown-language', value)
   languageMenuOpen.value = false
   document.documentElement.lang = value
+  void translateDailyQuote()
 })
 
 watch(theme, (value) => {
@@ -285,7 +327,7 @@ onUnmounted(() => {
         <p v-if="quoteLoading" class="quote-status">{{ t.loading }}</p>
         <p v-else-if="!dailyQuote" class="quote-status">{{ t.unavailable }}</p>
         <template v-else>
-          <blockquote>{{ dailyQuote.text }}</blockquote>
+          <blockquote>{{ displayedQuoteText }}</blockquote>
           <div class="quote-attribution">
             <a class="quote-author" :href="dailyQuote.sourceUrl" target="_blank" rel="noopener noreferrer">{{ dailyQuote.author }}</a>
           </div>
