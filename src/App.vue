@@ -21,13 +21,11 @@ type DailyQuote = { id: string; text: string; author: string; sourceUrl: string 
 const dailyQuote = ref<DailyQuote | null>(null)
 const quoteLoading = ref(true)
 const quoteTranslations = ref<Partial<Record<Language, string>>>({})
-const translationReady = ref(false)
-const translationPromises = new Map<Language, Promise<void>>()
+const translationPromises = new Map<string, Promise<void>>()
 
 const displayedQuoteText = computed(() =>
   dailyQuote.value ? quoteTranslations.value[language.value] ?? dailyQuote.value.text : '',
 )
-
 const displayedQuoteSource = computed(() => dailyQuote.value?.sourceUrl ?? '')
 
 const translationLanguageCodes: Record<Language, string> = {
@@ -39,96 +37,165 @@ function quoteCacheKey(quote: DailyQuote, locale: Language): string {
   return `year-countdown-quote:${encodeURIComponent(quote.text)}:${locale}`
 }
 
+function readQuoteTranslation(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function saveQuoteTranslation(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // The quote remains usable when browser storage is unavailable.
+  }
+}
+
 async function translateQuote(quote: DailyQuote, locale: Language): Promise<void> {
   if (locale === 'es' || quoteTranslations.value[locale]) return
-  const cached = localStorage.getItem(quoteCacheKey(quote, locale))
+
+  const cacheKey = quoteCacheKey(quote, locale)
+  const cached = readQuoteTranslation(cacheKey)
   if (cached) {
     quoteTranslations.value[locale] = cached
     return
   }
-  const existing = translationPromises.get(locale)
-  if (existing) return existing
+
+  const pending = translationPromises.get(cacheKey)
+  if (pending) return pending
 
   const task = (async () => {
     try {
-      const params = new URLSearchParams({ q: quote.text, langpair: `es|${translationLanguageCodes[locale]}` })
+      const params = new URLSearchParams({
+        q: quote.text,
+        langpair: `es|${translationLanguageCodes[locale]}`,
+      })
       const response = await fetch(`https://api.mymemory.translated.net/get?${params.toString()}`)
-      if (!response.ok) throw new Error('Translation service unavailable')
+      if (!response.ok) throw new Error('Translation request failed')
+
       const data = await response.json()
       const translated = data.responseData?.translatedText
-      if (typeof translated !== 'string' || !translated.trim()) return
-      quoteTranslations.value[locale] = translated.trim()
-      localStorage.setItem(quoteCacheKey(quote, locale), translated.trim())
+      if (data.responseStatus !== 200 || typeof translated !== 'string' || !translated.trim()) {
+        throw new Error('No translation returned')
+      }
+
+      const decoded = translated.replace(/&amp;/g, '&').replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+        .trim()
+      if (!decoded) return
+
+      quoteTranslations.value[locale] = decoded
+      saveQuoteTranslation(cacheKey, decoded)
     } catch {
-      // Keep the original quote visible if translation is unavailable.
+      // Keep the original Spanish quote visible if translation is unavailable.
     } finally {
-      translationPromises.delete(locale)
+      translationPromises.delete(cacheKey)
     }
   })()
-  translationPromises.set(locale, task)
+
+  translationPromises.set(cacheKey, task)
   return task
 }
 
-async function preloadQuoteTranslations(quote: DailyQuote): Promise<void> {
-  const locales = Object.keys(translationLanguageCodes).filter((locale) => locale !== 'es') as Language[]
-  await Promise.allSettled(locales.map((locale) => translateQuote(quote, locale)))
+function isValidAuthor(value: string, quoteText: string): boolean {
+  const author = value.replace(/\\s+/g, ' ').trim()
+  if (author.length < 3 || author.length > 90 || author === quoteText) return false
+  if (/[«“»”]/.test(author)) return false
+  return !/^(autor desconocido|anónimo|anonimo|desconocido|wikiquote|fuente|referencias?|editar)$/i.test(author)
+}
+
+function extractDailyQuote(html: string): Omit<DailyQuote, 'id'> | null {
+  const parsed = document.createElement('div')
+  parsed.innerHTML = html
+  parsed.querySelectorAll('sup, .mw-editsection, style, script, .reference').forEach((node) => node.remove())
+
+  const root = parsed.querySelector('.mw-parser-output') ?? parsed
+  const rows = Array.from(root.querySelectorAll('tr'))
+  for (const row of rows) {
+    const cells = Array.from(row.querySelectorAll('td, th'))
+    const values = cells.map((cell) => (cell.textContent ?? '').replace(/\\s+/g, ' ').trim())
+    const quoteText = (values.find((value) => value.length > 12 && /[«“»”]/.test(value))
+      ?? values.find((value) => value.length > 20 && /[.!?…]$/.test(value)) ?? '')
+      .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
+    if (!quoteText) continue
+
+    const author = values.find((value) => isValidAuthor(value, quoteText)) ?? ''
+    if (!isValidAuthor(author, quoteText)) continue
+
+    const authorLink = Array.from(row.querySelectorAll('a')).find((link) =>
+      (link.textContent ?? '').replace(/\\s+/g, ' ').trim() === author,
+    ) as HTMLAnchorElement | undefined
+    const href = authorLink?.getAttribute('href')
+    return {
+      text: quoteText,
+      author,
+      sourceUrl: href ? new URL(href, 'https://es.wikiquote.org').toString()
+        : 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_d%C3%ADa/Frase_del_d%C3%ADa',
+    }
+  }
+
+  // Fallback for Wikiquote page layouts that no longer use a table.
+  const quoteNode = Array.from(root.querySelectorAll('blockquote, p, dd, li'))
+    .find((node) => {
+      const value = (node.textContent ?? '').replace(/\\s+/g, ' ').trim()
+      return value.length > 20 && value.length < 700 && /[«“”]/.test(value)
+    })
+  if (!quoteNode) return null
+
+  const text = (quoteNode.textContent ?? '').replace(/\\s+/g, ' ')
+    .replace(/^[\\s«“]+/, '').replace(/[\\s»”]+$/, '').trim()
+  const nearby = [quoteNode.nextElementSibling, quoteNode.parentElement?.nextElementSibling]
+    .filter((node): node is Element => node instanceof Element)
+  const authorLink = nearby.flatMap((node) => Array.from(node.querySelectorAll('a')))
+    .find((link) => isValidAuthor(link.textContent ?? '', text))
+  const author = (authorLink?.textContent ?? '').replace(/\\s+/g, ' ').trim()
+  if (!isValidAuthor(author, text)) return null
+
+  return {
+    text,
+    author,
+    sourceUrl: authorLink?.getAttribute('href')
+      ? new URL(authorLink.getAttribute('href')!, 'https://es.wikiquote.org').toString()
+      : 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_d%C3%ADa/Frase_del_d%C3%ADa',
+  }
 }
 
 async function loadDailyQuote() {
   quoteLoading.value = true
-  translationReady.value = false
+  dailyQuote.value = null
   quoteTranslations.value = {}
   translationPromises.clear()
+
   try {
     const params = new URLSearchParams({
-      action: 'parse', page: 'Wikiquote:Frase del día/Frase del día',
-      prop: 'text', format: 'json', formatversion: '2', origin: '*',
+      action: 'parse',
+      page: 'Wikiquote:Frase del día/Frase del día',
+      prop: 'text',
+      format: 'json',
+      formatversion: '2',
+      origin: '*',
     })
     const response = await fetch(`https://es.wikiquote.org/w/api.php?${params.toString()}`)
-    if (!response.ok) throw new Error('Wikiquote unavailable')
+    if (!response.ok) throw new Error('Wikiquote request failed')
+
     const data = await response.json()
-    const parsed = document.createElement('div')
-    parsed.innerHTML = data.parse?.text ?? ''
-    parsed.querySelectorAll('sup, .mw-editsection, style, script').forEach((node) => node.remove())
+    if (data.error || typeof data.parse?.text !== 'string') {
+      throw new Error('Wikiquote did not return page content')
+    }
 
-    const selected = Array.from(parsed.querySelectorAll('.mw-parser-output table tr'))
-      .map((row) => {
-        const cells = Array.from(row.querySelectorAll('td, th'))
-        const values = cells.map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
-        const text = (values.find((value) => value.length > 12 && /[«“»”]/.test(value))
-          ?? values.find((value) => value.length > 20 && /[.!?…]$/.test(value)) ?? '')
-          .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
-        const author = values.find((value) => isValidAuthor(value, text)) ?? ''
-        const authorLink = Array.from(row.querySelectorAll('a')).find((link) =>
-          (link.textContent ?? '').replace(/\s+/g, ' ').trim() === author,
-        ) as HTMLAnchorElement | undefined
-        const sourceUrl = authorLink?.getAttribute('href')
-          ? new URL(authorLink.getAttribute('href')!, 'https://es.wikiquote.org').toString()
-          : 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_d%C3%ADa/Frase_del_d%C3%ADa'
-        return { text, author, sourceUrl }
-      })
-      .find((candidate) => candidate.text.length > 12 && isValidAuthor(candidate.author, candidate.text))
+    const selected = extractDailyQuote(data.parse.text)
+    if (!selected) throw new Error('No attributed Wikiquote quote found')
 
-    if (!selected) throw new Error('No attributed Wikiquote entry')
     const quote: DailyQuote = { id: 'wikiquote-daily', ...selected }
     dailyQuote.value = quote
-    quoteTranslations.value = { es: quote.text }
-    translationReady.value = true
-    quoteLoading.value = false
-    void preloadQuoteTranslations(quote)
+    if (language.value !== 'es') void translateQuote(quote, language.value)
   } catch {
     dailyQuote.value = null
-    translationReady.value = true
   } finally {
     quoteLoading.value = false
   }
-}
-
-function isValidAuthor(value: string, quoteText: string): boolean {
-  const author = value.replace(/\s+/g, ' ').trim()
-  if (author.length < 3 || author.length > 90 || author === quoteText) return false
-  if (/[«“»”]/.test(author)) return false
-  return !/^(autor desconocido|anónimo|anonimo|desconocido|wikiquote|fuente|referencias?|editar)$/i.test(author)
 }
 
 let clock: ReturnType<typeof setInterval> | undefined
@@ -322,8 +389,7 @@ onUnmounted(() => {
         <div class="quote-heading"><span class="quote-ornament">“</span> {{ t.quote }}</div>
         <p v-if="quoteLoading" class="quote-status">{{ t.loading }}</p>
         <p v-else-if="!dailyQuote" class="quote-status">{{ t.unavailable }}</p>
-        <p v-else-if="!translationReady" class="quote-status">{{ t.loading }}</p>
-        <template v-else-if="translationReady">
+        <template v-else>
           <blockquote>{{ displayedQuoteText }}</blockquote>
           <div class="quote-attribution">
             <a class="quote-author" :href="displayedQuoteSource" target="_blank" rel="noopener noreferrer">{{ dailyQuote.author }}</a>
