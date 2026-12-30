@@ -26,7 +26,7 @@ const fullscreenLabels: Record<Language, { enter: string; exit: string }> = {
   ja: { enter: '全画面表示', exit: '全画面表示を終了' },
   ru: { enter: 'Включить полный экран', exit: 'Выйти из полного экрана' },
 }
-const seoMetadata: Record<Language, { title: string; description: string }> = {"es":["Year Countdown — Cada segundo cuenta","Descubre cuánto falta para que termine el año. Sigue la cuenta atrás de Año Nuevo y el progreso del año en tiempo real."],"en":["Year Countdown — Every second counts","See how long remains until the year ends. Follow the New Year countdown and live year progress."],"fr":["Year Countdown — Chaque seconde compte","Découvrez le temps restant avant la fin de l’année. Suivez le compte à rebours du Nouvel An et la progression de l’année en direct."],"pt":["Year Countdown — Cada segundo conta","Veja quanto falta para o fim do ano. Acompanhe a contagem regressiva para o Ano Novo e o progresso do ano em tempo real."],"it":["Year Countdown — Ogni secondo conta","Scopri quanto manca alla fine dell’anno. Segui il conto alla rovescia per il nuovo anno e l’avanzamento dell’anno in tempo reale."],"de":["Year Countdown — Jede Sekunde zählt","Sieh, wie viel Zeit bis zum Jahresende bleibt. Verfolge den Countdown bis Neujahr und den Jahresfortschritt in Echtzeit."],"zh-CN":["Year Countdown — 珍惜每一秒","查看距离新年还有多长时间，实时了解新年倒计时和年度进度。"],"ja":["Year Countdown — 一秒一秒を大切に","新年までの残り時間と一年の進捗をリアルタイムで確認できます。"],"ru":["Year Countdown — Каждая секунда на счету","Узнайте, сколько осталось до конца года. Следите за обратным отсчётом до Нового года и прогрессом года в реальном времени."]}
+const seoMetadata: Record<Language, [string, string]> = {"es":["Year Countdown — Cada segundo cuenta","Descubre cuánto falta para que termine el año. Sigue la cuenta atrás de Año Nuevo y el progreso del año en tiempo real."],"en":["Year Countdown — Every second counts","See how long remains until the year ends. Follow the New Year countdown and live year progress."],"fr":["Year Countdown — Chaque seconde compte","Découvrez le temps restant avant la fin de l’année. Suivez le compte à rebours du Nouvel An et la progression de l’année en direct."],"pt":["Year Countdown — Cada segundo conta","Veja quanto falta para o fim do ano. Acompanhe a contagem regressiva para o Ano Novo e o progresso do ano em tempo real."],"it":["Year Countdown — Ogni secondo conta","Scopri quanto manca alla fine dell’anno. Segui il conto alla rovescia per il nuovo anno e l’avanzamento dell’anno in tempo reale."],"de":["Year Countdown — Jede Sekunde zählt","Sieh, wie viel Zeit bis zum Jahresende bleibt. Verfolge den Countdown bis Neujahr und den Jahresfortschritt in Echtzeit."],"zh-CN":["Year Countdown — 珍惜每一秒","查看距离新年还有多长时间，实时了解新年倒计时和年度进度。"],"ja":["Year Countdown — 一秒一秒を大切に","新年までの残り時間と一年の進捗をリアルタイムで確認できます。"],"ru":["Year Countdown — Каждая секунда на счету","Узнайте, сколько осталось до конца года. Следите за обратным отсчётом до Нового года и прогрессом года в реальном времени."]}
 const fullscreenLabel = computed(() => isFullscreen.value ? fullscreenLabels[language.value].exit : fullscreenLabels[language.value].enter)
 const dayPhase = computed(() => {
   const hour = now.value.getHours()
@@ -242,22 +242,8 @@ function updateDocumentMetadata(locale: Language): void {
   setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description)
   setMeta('meta[property="og:locale"]', 'property', 'og:locale', locale === 'zh-CN' ? 'zh_CN' : locale)
   setMeta('meta[property="og:url"]', 'property', 'og:url', window.location.href)
-  document.head.querySelectorAll('link[data-hreflang]').forEach(link => link.remove())
-  const locales: Record<Language, string> = { es: 'es', en: 'en', fr: 'fr', pt: 'pt', it: 'it', de: 'de', 'zh-CN': 'zh-CN', ja: 'ja', ru: 'ru' }
-  for (const [id, hreflang] of Object.entries(locales)) {
-    const link = document.createElement('link')
-    link.rel = 'alternate'
-    link.hreflang = hreflang
-    link.href = window.location.href
-    link.dataset.hreflang = id
-    document.head.appendChild(link)
-  }
-  const fallback = document.createElement('link')
-  fallback.rel = 'alternate'
-  fallback.hreflang = 'x-default'
-  fallback.href = window.location.href
-  fallback.dataset.hreflang = 'x-default'
-  document.head.appendChild(fallback)
+  setMeta('meta[property="og:image"]', 'property', 'og:image', new URL('/og-image.svg', window.location.origin).href)
+  setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', new URL('/og-image.svg', window.location.origin).href)
 }
 async function toggleFullscreen(): Promise<void> {
   try {
