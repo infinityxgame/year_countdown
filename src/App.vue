@@ -11,7 +11,7 @@ const now = ref(new Date())
 type ThemeName = 'violet' | 'ocean' | 'rose' | 'light'
 const theme = ref<ThemeName>('violet')
 
-const language = ref<Language>('es')
+const language = ref<Language>('en')
 const languageMenuOpen = ref(false)
 
 const shortcutsOpen = ref(false)
@@ -352,14 +352,34 @@ watch(theme, (value) => {
   try { localStorage.setItem('year-countdown-theme', value) } catch { /* Storage is optional. */ }
 })
 
+function detectBrowserLanguage(): Language {
+  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language]
+  for (const preference of preferences) {
+    const locale = preference.toLowerCase().replace(/_/g, '-')
+    if (locale === 'zh' || locale.startsWith('zh-')) return 'zh-CN'
+    const exact = (Object.keys(translations) as Language[]).find(
+      (supported) => supported.toLowerCase() === locale,
+    )
+    if (exact) return exact
+    const base = locale.split('-')[0]
+    const matchingLanguage = (Object.keys(translations) as Language[]).find(
+      (supported) => supported.toLowerCase() === base,
+    )
+    if (matchingLanguage) return matchingLanguage
+  }
+  return 'en'
+}
+
 onMounted(() => {
   let savedLanguage: Language | null = null
   let savedTheme: ThemeName | null = null
   try {
     savedLanguage = localStorage.getItem('year-countdown-language') as Language | null
     savedTheme = localStorage.getItem('year-countdown-theme') as ThemeName | null
-  } catch { /* Use defaults when storage is unavailable. */ }
-  if (savedLanguage && savedLanguage in translations) language.value = savedLanguage
+  } catch { /* Use browser preferences when storage is unavailable. */ }
+  language.value = savedLanguage && savedLanguage in translations
+    ? savedLanguage
+    : detectBrowserLanguage()
   updateDocumentMetadata(language.value)
 
   const storedTheme = savedTheme
