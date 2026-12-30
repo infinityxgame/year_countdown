@@ -18,13 +18,6 @@ const yearProgress = computed(() => {
 })
 const progressPercent = computed(() => yearProgress.value * 100)
 const progressLabel = computed(() => progressPercent.value.toFixed(6))
-const yearDigits = computed(() => String(year.value).padStart(4, '0').split('').map((digit, index) => ({
-  current: digit,
-  next: String(year.value + 1).padStart(4, '0')[index],
-  changing: digit !== String(year.value + 1).padStart(4, '0')[index],
-})))
-const yearTransform = computed(() => `translate3d(0, ${yearProgress.value * 100}%, 0)`)
-const nextTransform = computed(() => `translate3d(0, ${(yearProgress.value - 1) * 100}%, 0)`)
 
 function addCalendarMonths(date: Date, amount: number): Date {
   const result = new Date(date)
@@ -125,13 +118,11 @@ onUnmounted(() => {
 
       <div class="year-lockup">
         <div class="year-number" aria-label="Año actual">
-          <template v-for="(digit, index) in yearDigits" :key="index">
-            <span v-if="!digit.changing" class="year-static">{{ digit.current }}</span>
-            <span v-else class="digit-window">
-              <span class="digit current-digit" :style="{ transform: yearTransform, opacity: 1 - yearProgress * 0.92 }">{{ digit.current }}</span>
-              <span class="digit incoming-digit" :style="{ transform: nextTransform, opacity: Math.max(0, yearProgress) }">{{ digit.next }}</span>
-            </span>
-          </template>
+          <span
+            v-for="(digit, index) in String(year)"
+            :key="index"
+            :class="['year-static', { 'year-highlight': index === 3 }]"
+          >{{ digit }}</span>
         </div>
         <div class="year-caption">
           <span class="caption-rule"></span>
