@@ -14,6 +14,20 @@ const theme = ref<ThemeName>('violet')
 const language = ref<Language>('es')
 const languageMenuOpen = ref(false)
 
+const shortcutsOpen = ref(false)
+const shortcutTranslations: Record<Language, { title: string; close: string; themes: string; fullscreen: string; help: string; purple: string; blue: string; red: string; white: string; dismiss: string }> = {
+  es: { title: 'Atajos de teclado', close: 'Cerrar', themes: 'Cambiar tema', fullscreen: 'Pantalla completa', help: 'Mostrar atajos', purple: 'Morado', blue: 'Azul', red: 'Rojo', white: 'Blanco', dismiss: 'Pulsa ESC o haz clic fuera para cerrar' },
+  en: { title: 'Keyboard shortcuts', close: 'Close', themes: 'Change theme', fullscreen: 'Fullscreen', help: 'Show shortcuts', purple: 'Purple', blue: 'Blue', red: 'Red', white: 'White', dismiss: 'Press ESC or click outside to close' },
+  fr: { title: 'Raccourcis clavier', close: 'Fermer', themes: 'Changer de thème', fullscreen: 'Plein écran', help: 'Afficher les raccourcis', purple: 'Violet', blue: 'Bleu', red: 'Rouge', white: 'Blanc', dismiss: 'Appuyez sur Échap ou cliquez à l’extérieur pour fermer' },
+  pt: { title: 'Atalhos de teclado', close: 'Fechar', themes: 'Mudar tema', fullscreen: 'Tela cheia', help: 'Mostrar atalhos', purple: 'Roxo', blue: 'Azul', red: 'Vermelho', white: 'Branco', dismiss: 'Pressione ESC ou clique fora para fechar' },
+  it: { title: 'Scorciatoie da tastiera', close: 'Chiudi', themes: 'Cambia tema', fullscreen: 'Schermo intero', help: 'Mostra scorciatoie', purple: 'Viola', blue: 'Blu', red: 'Rosso', white: 'Bianco', dismiss: 'Premi ESC o fai clic fuori per chiudere' },
+  de: { title: 'Tastenkombinationen', close: 'Schließen', themes: 'Design wechseln', fullscreen: 'Vollbild', help: 'Tastenkombinationen anzeigen', purple: 'Violett', blue: 'Blau', red: 'Rot', white: 'Weiß', dismiss: 'Drücke ESC oder klicke außerhalb zum Schließen' },
+  'zh-CN': { title: '键盘快捷键', close: '关闭', themes: '切换主题', fullscreen: '全屏', help: '显示快捷键', purple: '紫色', blue: '蓝色', red: '红色', white: '白色', dismiss: '按 ESC 或点击外部关闭' },
+  ja: { title: 'キーボードショートカット', close: '閉じる', themes: 'テーマを変更', fullscreen: '全画面表示', help: 'ショートカットを表示', purple: '紫', blue: '青', red: '赤', white: '白', dismiss: 'ESCキーまたは外側をクリックして閉じる' },
+  ru: { title: 'Горячие клавиши', close: 'Закрыть', themes: 'Сменить тему', fullscreen: 'Полный экран', help: 'Показать сочетания', purple: 'Фиолетовый', blue: 'Синий', red: 'Красный', white: 'Белый', dismiss: 'Нажмите ESC или щёлкните снаружи, чтобы закрыть' },
+}
+const shortcuts = computed(() => shortcutTranslations[language.value])
+
 const isFullscreen = ref(false)
 const fullscreenLabels: Record<Language, { enter: string; exit: string }> = {
   es: { enter: 'Activar pantalla completa', exit: 'Salir de pantalla completa' },
@@ -247,6 +261,35 @@ async function toggleFullscreen(): Promise<void> {
     // Browser denied fullscreen; keep the regular page usable.
   }
 }
+
+function handleKeyboardShortcut(event: KeyboardEvent): void {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  const target = event.target
+  if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return
+
+  if (event.key === 'F1') {
+    event.preventDefault()
+    shortcutsOpen.value = !shortcutsOpen.value
+    languageMenuOpen.value = false
+    return
+  }
+  if (event.key === 'Escape' && shortcutsOpen.value) {
+    shortcutsOpen.value = false
+    return
+  }
+  if (event.repeat) return
+
+  const themes: Record<string, ThemeName> = { '1': 'violet', '2': 'ocean', '3': 'rose', '4': 'light' }
+  if (themes[event.key]) {
+    theme.value = themes[event.key]
+    return
+  }
+  if (event.key.toLowerCase() === 'f') {
+    event.preventDefault()
+    void toggleFullscreen()
+  }
+}
+
 function syncFullscreenState(): void {
   isFullscreen.value = Boolean(document.fullscreenElement)
 }
@@ -325,6 +368,7 @@ onMounted(() => {
   }
 
   document.addEventListener('fullscreenchange', syncFullscreenState)
+  window.addEventListener('keydown', handleKeyboardShortcut)
   syncFullscreenState()
   void loadDailyQuote()
 
@@ -336,6 +380,7 @@ onMounted(() => {
 onUnmounted(() => {
   if (clock) clearInterval(clock)
   document.removeEventListener('fullscreenchange', syncFullscreenState)
+  window.removeEventListener('keydown', handleKeyboardShortcut)
 })
 </script>
 
@@ -451,6 +496,23 @@ onUnmounted(() => {
     <nav class="theme-rail" :aria-label="t.themes">
       <button v-for="option in [{ id: 'violet', label: t.violet, color: '#a98bff' }, { id: 'ocean', label: t.ocean, color: '#69baff' }, { id: 'rose', label: t.rose, color: '#ff6687' }, { id: 'light', label: t.light, color: '#f1eff8' }]" :key="option.id" type="button" :class="['theme-dot', { active: theme === option.id }]" :style="{ '--dot-color': option.color }" :aria-label="option.label" :aria-pressed="theme === option.id" @click="theme = option.id as ThemeName"><span></span></button>
     </nav>
+
+    <div v-if="shortcutsOpen" class="shortcuts-overlay" role="presentation" @click.self="shortcutsOpen = false">
+      <section class="shortcuts-modal" role="dialog" aria-modal="true" :aria-labelledby="'shortcuts-title'">
+        <button class="shortcuts-close" type="button" :aria-label="shortcuts.close" @click="shortcutsOpen = false">×</button>
+        <p class="shortcuts-eyebrow">YEAR COUNTDOWN</p>
+        <h2 id="shortcuts-title">{{ shortcuts.title }}</h2>
+        <div class="shortcut-list">
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>1</kbd></span><span>{{ shortcuts.themes }} · {{ shortcuts.purple }}</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>2</kbd></span><span>{{ shortcuts.themes }} · {{ shortcuts.blue }}</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>3</kbd></span><span>{{ shortcuts.themes }} · {{ shortcuts.red }}</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>4</kbd></span><span>{{ shortcuts.themes }} · {{ shortcuts.white }}</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>F</kbd></span><span>{{ shortcuts.fullscreen }}</span></div>
+          <div class="shortcut-row"><span class="shortcut-keys"><kbd>F1</kbd></span><span>{{ shortcuts.help }}</span></div>
+        </div>
+        <p class="shortcuts-dismiss">{{ shortcuts.dismiss }}</p>
+      </section>
+    </div>
 
     <footer class="footer">
       <span v-if="isFullscreen" class="fullscreen-exit-hint">{{ fullscreenExitHint[language] }}</span>
