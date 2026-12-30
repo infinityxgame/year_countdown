@@ -13,6 +13,38 @@ const theme = ref<ThemeName>('violet')
 
 const language = ref<Language>('es')
 const languageMenuOpen = ref(false)
+
+const isFullscreen = ref(false)
+const fullscreenLabels: Record<Language, { enter: string; exit: string }> = {
+  es: { enter: 'Activar pantalla completa', exit: 'Salir de pantalla completa' },
+  en: { enter: 'Enter fullscreen', exit: 'Exit fullscreen' },
+  fr: { enter: 'Passer en plein écran', exit: 'Quitter le plein écran' },
+  pt: { enter: 'Ativar tela cheia', exit: 'Sair da tela cheia' },
+  it: { enter: 'Attiva schermo intero', exit: 'Esci dallo schermo intero' },
+  de: { enter: 'Vollbild aktivieren', exit: 'Vollbild beenden' },
+  'zh-CN': { enter: '进入全屏', exit: '退出全屏' },
+  ja: { enter: '全画面表示', exit: '全画面表示を終了' },
+  ru: { enter: 'Включить полный экран', exit: 'Выйти из полного экрана' },
+}
+const seoMetadata: Record<Language, { title: string; description: string }> = {"es":["Year Countdown — Cada segundo cuenta","Descubre cuánto falta para que termine el año. Sigue la cuenta atrás de Año Nuevo y el progreso del año en tiempo real."],"en":["Year Countdown — Every second counts","See how long remains until the year ends. Follow the New Year countdown and live year progress."],"fr":["Year Countdown — Chaque seconde compte","Découvrez le temps restant avant la fin de l’année. Suivez le compte à rebours du Nouvel An et la progression de l’année en direct."],"pt":["Year Countdown — Cada segundo conta","Veja quanto falta para o fim do ano. Acompanhe a contagem regressiva para o Ano Novo e o progresso do ano em tempo real."],"it":["Year Countdown — Ogni secondo conta","Scopri quanto manca alla fine dell’anno. Segui il conto alla rovescia per il nuovo anno e l’avanzamento dell’anno in tempo reale."],"de":["Year Countdown — Jede Sekunde zählt","Sieh, wie viel Zeit bis zum Jahresende bleibt. Verfolge den Countdown bis Neujahr und den Jahresfortschritt in Echtzeit."],"zh-CN":["Year Countdown — 珍惜每一秒","查看距离新年还有多长时间，实时了解新年倒计时和年度进度。"],"ja":["Year Countdown — 一秒一秒を大切に","新年までの残り時間と一年の進捗をリアルタイムで確認できます。"],"ru":["Year Countdown — Каждая секунда на счету","Узнайте, сколько осталось до конца года. Следите за обратным отсчётом до Нового года и прогрессом года в реальном времени."]}
+const fullscreenLabel = computed(() => isFullscreen.value ? fullscreenLabels[language.value].exit : fullscreenLabels[language.value].enter)
+const dayPhase = computed(() => {
+  const hour = now.value.getHours()
+  if (hour >= 5 && hour < 9) return 'dawn'
+  if (hour >= 9 && hour < 17) return 'day'
+  if (hour >= 17 && hour < 21) return 'sunset'
+  return 'night'
+})
+const ambientStyle = computed(() => {
+  const palettes = {
+    dawn: { primary: '#c47c9c', secondary: '#e2a66f', opacity: '.19' },
+    day: { primary: '#527fbd', secondary: '#55aaa5', opacity: '.13' },
+    sunset: { primary: '#d27650', secondary: '#a44e78', opacity: '.20' },
+    night: { primary: '#704bd4', secondary: '#3157a9', opacity: '.16' },
+  }
+  const palette = palettes[dayPhase.value]
+  return { '--ambient-primary': palette.primary, '--ambient-secondary': palette.secondary, '--ambient-opacity': palette.opacity }
+})
 const t = computed(() => translations[language.value])
 const startDateLabel = computed(() => new Intl.DateTimeFormat(language.value, { day: '2-digit', month: 'short' }).format(new Date(year.value, 0, 1)).toUpperCase())
 const endDateLabel = computed(() => new Intl.DateTimeFormat(language.value, { day: '2-digit', month: 'short' }).format(new Date(year.value, 11, 31)).toUpperCase())
@@ -189,6 +221,56 @@ const yearProgress = computed(() => {
 const progressPercent = computed(() => yearProgress.value * 100)
 const progressLabel = computed(() => progressPercent.value.toFixed(6))
 
+
+function updateDocumentMetadata(locale: Language): void {
+  const [title, description] = seoMetadata[locale]
+  document.title = title
+  document.documentElement.lang = locale
+  const setMeta = (selector: string, attribute: 'name' | 'property', key: string, content: string) => {
+    let element = document.head.querySelector<HTMLMetaElement>(selector)
+    if (!element) {
+      element = document.createElement('meta')
+      element.setAttribute(attribute, key)
+      document.head.appendChild(element)
+    }
+    element.content = content
+  }
+  setMeta('meta[name="description"]', 'name', 'description', description)
+  setMeta('meta[property="og:title"]', 'property', 'og:title', title)
+  setMeta('meta[property="og:description"]', 'property', 'og:description', description)
+  setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title)
+  setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description)
+  setMeta('meta[property="og:locale"]', 'property', 'og:locale', locale === 'zh-CN' ? 'zh_CN' : locale)
+  setMeta('meta[property="og:url"]', 'property', 'og:url', window.location.href)
+  document.head.querySelectorAll('link[data-hreflang]').forEach(link => link.remove())
+  const locales: Record<Language, string> = { es: 'es', en: 'en', fr: 'fr', pt: 'pt', it: 'it', de: 'de', 'zh-CN': 'zh-CN', ja: 'ja', ru: 'ru' }
+  for (const [id, hreflang] of Object.entries(locales)) {
+    const link = document.createElement('link')
+    link.rel = 'alternate'
+    link.hreflang = hreflang
+    link.href = window.location.href
+    link.dataset.hreflang = id
+    document.head.appendChild(link)
+  }
+  const fallback = document.createElement('link')
+  fallback.rel = 'alternate'
+  fallback.hreflang = 'x-default'
+  fallback.href = window.location.href
+  fallback.dataset.hreflang = 'x-default'
+  document.head.appendChild(fallback)
+}
+async function toggleFullscreen(): Promise<void> {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  } catch {
+    // Browser denied fullscreen; keep the regular page usable.
+  }
+}
+function syncFullscreenState(): void {
+  isFullscreen.value = Boolean(document.fullscreenElement)
+}
+
 function addCalendarMonths(date: Date, amount: number): Date {
   const result = new Date(date)
   const day = result.getDate()
@@ -237,26 +319,33 @@ const particles = Array.from({ length: 34 }, (_, index) => ({
 }))
 
 watch(language, (value) => {
-  localStorage.setItem('year-countdown-language', value)
+  try { localStorage.setItem('year-countdown-language', value) } catch { /* Storage is optional. */ }
   languageMenuOpen.value = false
-  document.documentElement.lang = value
+  updateDocumentMetadata(value)
   if (dailyQuote.value) void translateQuote(dailyQuote.value, value)
 })
 
 watch(theme, (value) => {
-  localStorage.setItem('year-countdown-theme', value)
+  try { localStorage.setItem('year-countdown-theme', value) } catch { /* Storage is optional. */ }
 })
 
 onMounted(() => {
-  const savedLanguage = localStorage.getItem('year-countdown-language') as Language | null
+  let savedLanguage: Language | null = null
+  let savedTheme: ThemeName | null = null
+  try {
+    savedLanguage = localStorage.getItem('year-countdown-language') as Language | null
+    savedTheme = localStorage.getItem('year-countdown-theme') as ThemeName | null
+  } catch { /* Use defaults when storage is unavailable. */ }
   if (savedLanguage && savedLanguage in translations) language.value = savedLanguage
-  document.documentElement.lang = language.value
+  updateDocumentMetadata(language.value)
 
-  const savedTheme = localStorage.getItem('year-countdown-theme') as ThemeName | null
-  if (savedTheme && ['violet', 'ocean', 'rose', 'light'].includes(savedTheme)) {
-    theme.value = savedTheme
+  const storedTheme = savedTheme
+  if (storedTheme && ['violet', 'ocean', 'rose', 'light'].includes(storedTheme)) {
+    theme.value = storedTheme
   }
 
+  document.addEventListener('fullscreenchange', syncFullscreenState)
+  syncFullscreenState()
   void loadDailyQuote()
 
   clock = setInterval(() => {
@@ -266,11 +355,12 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (clock) clearInterval(clock)
+  document.removeEventListener('fullscreenchange', syncFullscreenState)
 })
 </script>
 
 <template>
-  <main :class="['page-shell', `theme-${theme}`]">
+  <main :class="['page-shell', `theme-${theme}`, `time-${dayPhase}`, { 'fullscreen-mode': isFullscreen }]" :style="ambientStyle">
     <div class="ambient ambient-one" aria-hidden="true"></div>
     <div class="ambient ambient-two" aria-hidden="true"></div>
     <div class="ambient-grid" aria-hidden="true"></div>
@@ -296,6 +386,7 @@ onUnmounted(() => {
         <span>{{ t.brand.split(' ')[0] }}<span class="brand-light">{{ t.brand.split(' ')[1] }}</span></span>
       </a>
       <div class="header-actions">
+        <button class="fullscreen-trigger" type="button" :aria-label="fullscreenLabel" :title="fullscreenLabel" @click="toggleFullscreen"><span aria-hidden="true">⛶</span></button>
         <div class="language-picker">
           <button class="language-trigger" type="button" :aria-label="t.language" :aria-expanded="languageMenuOpen" @click="languageMenuOpen = !languageMenuOpen">
             <span v-if="language === 'en'" class="language-code language-code-english">EN</span>
