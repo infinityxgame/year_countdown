@@ -28,6 +28,8 @@ const displayedQuoteText = computed(() =>
   dailyQuote.value ? quoteTranslations.value[language.value] ?? dailyQuote.value.text : '',
 )
 
+const displayedQuoteSource = computed(() => dailyQuote.value?.sourceUrl ?? '')
+
 const translationLanguageCodes: Record<Language, string> = {
   es: 'es', en: 'en', fr: 'fr', pt: 'pt', it: 'it', de: 'de',
   'zh-CN': 'zh-CN', ja: 'ja', ru: 'ru',
