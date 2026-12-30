@@ -149,68 +149,6 @@ function isValidAuthor(value: string, quoteText: string): boolean {
   return !/^(autor desconocido|anónimo|anonimo|desconocido|wikiquote|fuente|referencias?|editar)$/i.test(author)
 }
 
-async function loadDailyQuote() {
-  quoteLoading.value = true
-  try {
-    const params = new URLSearchParams({
-      action: 'parse',
-      page: 'Wikiquote:Frase del día/Frase del día',
-      prop: 'text',
-      format: 'json',
-      formatversion: '2',
-      origin: '*',
-    })
-    const response = await fetch('https://es.wikiquote.org/w/api.php?' + params.toString())
-    if (!response.ok) throw new Error('Wikiquote no disponible')
-    const data = await response.json()
-    const parsed = document.createElement('div')
-    parsed.innerHTML = data.parse?.text ?? ''
-    parsed.querySelectorAll('sup, .mw-editsection, style, script').forEach((node) => node.remove())
-
-    const candidates = Array.from(parsed.querySelectorAll('.mw-parser-output table tr'))
-      .map((row) => {
-        const cells = Array.from(row.querySelectorAll('td, th'))
-        const cellTexts = cells.map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
-        const text = (cellTexts.find((value) => value.length > 12 && /[«“»”]/.test(value))
-          ?? cellTexts.find((value) => value.length > 20 && /[.!?…]$/.test(value)) ?? '')
-          .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
-        const author = cellTexts.find((value) => isValidAuthor(value, text)) ?? ''
-        const authorLink = Array.from(row.querySelectorAll('a')).find((link) =>
-          (link.textContent ?? '').replace(/\s+/g, ' ').trim() === author,
-        ) as HTMLAnchorElement | undefined
-        const sourceUrl = authorLink?.getAttribute('href')
-          ? new URL(authorLink.getAttribute('href')!, 'https://es.wikiquote.org').toString()
-          : 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_d%C3%ADa/Frase_del_d%C3%ADa'
-        return { text, author, sourceUrl }
-      })
-      .filter((candidate) => candidate.text.length > 12 && isValidAuthor(candidate.author, candidate.text))
-
-    const selected = candidates[0]
-    if (!selected) throw new Error('No hay una frase con autor identificable')
-    dailyQuote.value = selected
-  } catch {
-    // Segunda fuente online: mantiene las citas atribuidas sin depender de un catálogo local.
-    try {
-      const fallbackUrl = new URL('https://behindthequotes.com/api/v1/quotes/random')
-      fallbackUrl.searchParams.set('lang', 'es')
-      fallbackUrl.searchParams.set('count', '1')
-      fallbackUrl.searchParams.set('ref', 'year_countdown')
-      const fallbackResponse = await fetch(fallbackUrl)
-      if (!fallbackResponse.ok) throw new Error('Fuente alternativa no disponible')
-      const fallbackData = await fallbackResponse.json()
-      const item = fallbackData.items?.find((entry: any) =>
-        typeof entry.title === 'string' && entry.title.trim().length > 12
-        && typeof entry.speaker?.name === 'string' && isValidAuthor(entry.speaker.name, entry.title),
-      )
-      if (!item || typeof item.url !== 'string') throw new Error('La fuente alternativa no devolvió una cita atribuida')
-      dailyQuote.value = { text: item.title.trim(), author: item.speaker.name.trim(), sourceUrl: item.url }
-    } catch {
-      dailyQuote.value = null
-    }
-  } finally {
-    quoteLoading.value = false
-    }
-}
 let clock: ReturnType<typeof setInterval> | undefined
 
 const year = computed(() => now.value.getFullYear())
@@ -274,7 +212,6 @@ watch(language, (value) => {
   localStorage.setItem('year-countdown-language', value)
   languageMenuOpen.value = false
   document.documentElement.lang = value
-  void translateDailyQuote()
 })
 
 watch(theme, (value) => {
