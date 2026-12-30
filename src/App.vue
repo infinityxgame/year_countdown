@@ -1,0 +1,186 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+type CountdownPart = {
+  value: string
+  label: string
+}
+
+const now = ref(new Date())
+let clock: ReturnType<typeof setInterval> | undefined
+
+const year = computed(() => now.value.getFullYear())
+const yearStart = computed(() => new Date(year.value, 0, 1).getTime())
+const nextYearStart = computed(() => new Date(year.value + 1, 0, 1).getTime())
+const yearProgress = computed(() => {
+  const duration = nextYearStart.value - yearStart.value
+  return Math.min(1, Math.max(0, (now.value.getTime() - yearStart.value) / duration))
+})
+const progressPercent = computed(() => yearProgress.value * 100)
+const progressLabel = computed(() => progressPercent.value.toFixed(6))
+const nextDigit = computed(() => String((year.value + 1) % 10))
+const currentDigit = computed(() => String(year.value % 10))
+const yearTransform = computed(() => `translate3d(0, ${yearProgress.value * 100}%, 0)`)
+const nextTransform = computed(() => `translate3d(0, ${(yearProgress.value - 1) * 100}%, 0)`)
+
+function addCalendarMonths(date: Date, amount: number): Date {
+  const result = new Date(date)
+  const day = result.getDate()
+  result.setDate(1)
+  result.setMonth(result.getMonth() + amount)
+  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate()
+  result.setDate(Math.min(day, lastDay))
+  return result
+}
+
+const countdown = computed<CountdownPart[]>(() => {
+  const target = new Date(year.value + 1, 0, 1)
+  let months = (target.getFullYear() - now.value.getFullYear()) * 12
+    + target.getMonth() - now.value.getMonth()
+
+  while (months > 0 && addCalendarMonths(now.value, months).getTime() > target.getTime()) {
+    months -= 1
+  }
+
+  const monthAnchor = addCalendarMonths(now.value, months)
+  let remaining = Math.max(0, target.getTime() - monthAnchor.getTime())
+  const day = Math.floor(remaining / 86_400_000)
+  remaining -= day * 86_400_000
+  const hour = Math.floor(remaining / 3_600_000)
+  remaining -= hour * 3_600_000
+  const minute = Math.floor(remaining / 60_000)
+  remaining -= minute * 60_000
+  const second = Math.floor(remaining / 1_000)
+
+  return [
+    { value: String(months).padStart(2, '0'), label: months === 1 ? 'mes' : 'meses' },
+    { value: String(day).padStart(2, '0'), label: day === 1 ? 'día' : 'días' },
+    { value: String(hour).padStart(2, '0'), label: 'horas' },
+    { value: String(minute).padStart(2, '0'), label: 'minutos' },
+    { value: String(second).padStart(2, '0'), label: 'segundos' },
+  ]
+})
+
+const dateLabel = computed(() => new Intl.DateTimeFormat('es', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+}).format(now.value))
+
+const particles = Array.from({ length: 34 }, (_, index) => ({
+  id: index,
+  left: `${(index * 37 + 11) % 100}%`,
+  top: `${(index * 61 + 7) % 100}%`,
+  delay: `-${(index % 13) * 1.7}s`,
+  duration: `${9 + (index % 8) * 2}s`,
+  size: `${index % 5 === 0 ? 3 : 2}px`,
+}))
+
+onMounted(() => {
+  clock = setInterval(() => {
+    now.value = new Date()
+  }, 250)
+})
+
+onUnmounted(() => {
+  if (clock) clearInterval(clock)
+})
+</script>
+
+<template>
+  <main class="page-shell">
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <div class="ambient-grid" aria-hidden="true"></div>
+    <div class="particles" aria-hidden="true">
+      <span
+        v-for="particle in particles"
+        :key="particle.id"
+        class="particle"
+        :style="{
+          left: particle.left,
+          top: particle.top,
+          animationDelay: particle.delay,
+          animationDuration: particle.duration,
+          width: particle.size,
+          height: particle.size,
+        }"
+      ></span>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Year Countdown, inicio">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>YEAR<span class="brand-light">COUNTDOWN</span></span>
+      </a>
+      <div class="live-indicator"><span class="live-dot"></span> EN TIEMPO REAL</div>
+    </header>
+
+    <section class="hero" aria-label="Cuenta atrás para el próximo año">
+      <p class="eyebrow"><span class="eyebrow-line"></span> EL TIEMPO NO SE DETIENE</p>
+
+      <div class="year-lockup">
+        <div class="year-number" aria-label="Año actual">
+          <span class="year-static">{{ Math.floor(year / 1000) }}</span>
+          <span class="year-static">{{ Math.floor(year / 100) % 10 }}</span>
+          <span class="year-static">{{ Math.floor(year / 10) % 10 }}</span>
+          <span class="digit-window">
+            <span class="digit current-digit" :style="{ transform: yearTransform, opacity: 1 - yearProgress * 0.92 }">{{ currentDigit }}</span>
+            <span class="digit incoming-digit" :style="{ transform: nextTransform, opacity: Math.max(0, yearProgress) }">{{ nextDigit }}</span>
+          </span>
+        </div>
+        <div class="year-caption">
+          <span class="caption-rule"></span>
+          <span>UN AÑO EN MOVIMIENTO</span>
+          <span class="caption-rule"></span>
+        </div>
+      </div>
+
+      <div class="countdown-intro">
+        <p class="countdown-kicker">EL PRÓXIMO CAPÍTULO COMIENZA EN</p>
+        <p class="countdown-date">{{ dateLabel }}</p>
+      </div>
+
+      <div class="countdown-grid" role="timer" aria-label="Tiempo restante para Año Nuevo">
+        <div v-for="(part, index) in countdown" :key="part.label" class="time-unit">
+          <div class="time-value-wrap">
+            <span class="time-value">{{ part.value }}</span>
+            <span v-if="index < countdown.length - 1" class="time-separator">:</span>
+          </div>
+          <span class="time-label">{{ part.label }}</span>
+        </div>
+      </div>
+
+      <section class="year-progress" aria-label="Progreso del año">
+        <div class="progress-heading">
+          <span>PROGRESO DEL AÑO</span>
+          <span class="progress-number">{{ progressLabel }}<small>%</small></span>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          :aria-valuenow="Number(progressLabel)"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-label="`Año completado: ${progressLabel}%`"
+        >
+          <div class="progress-fill" :style="{ width: `${progressPercent}%` }">
+            <span class="progress-glow"></span>
+          </div>
+          <span class="progress-marker" :style="{ left: `${progressPercent}%` }"></span>
+        </div>
+        <div class="progress-foot">
+          <span>01 ENE {{ year }}</span>
+          <span>31 DIC {{ year }}</span>
+        </div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <span>CADA SEGUNDO CUENTA.</span>
+      <span class="footer-center"><i></i> {{ year }} <b>—</b> {{ year + 1 }}</span>
+      <span>HECHO PARA MIRAR HACIA ADELANTE</span>
+    </footer>
+  </main>
+</template>
