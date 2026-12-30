@@ -11,6 +11,19 @@ const now = ref(new Date())
 type ThemeName = 'violet' | 'ocean' | 'rose' | 'light'
 const theme = ref<ThemeName>('violet')
 
+const languages = [
+  { id: 'es', name: 'Español', flag: '🇪🇸' }, { id: 'en', name: 'English', flag: '🇬🇧' },
+  { id: 'fr', name: 'Français', flag: '🇫🇷' }, { id: 'pt', name: 'Português', flag: '🇵🇹' },
+  { id: 'it', name: 'Italiano', flag: '🇮🇹' }, { id: 'de', name: 'Deutsch', flag: '🇩🇪' },
+  { id: 'zh-CN', name: '简体中文', flag: '🇨🇳' }, { id: 'ja', name: '日本語', flag: '🇯🇵' },
+  { id: 'ru', name: 'Русский', flag: '🇷🇺' },
+] as const
+const translations = {"es":{"brand":"YEAR COUNTDOWN","home":"Year Countdown, inicio","language":"Idioma","currentYear":"Año actual","yearCaption":"UN AÑO EN MOVIMIENTO","nextChapter":"EL PRÓXIMO CAPÍTULO COMIENZA EL","months":"MESES","month":"MES","days":"DÍAS","day":"DÍA","hours":"HORAS","minutes":"MINUTOS","seconds":"SEGUNDOS","timer":"Tiempo restante para Año Nuevo","yearProgress":"PROGRESO DEL AÑO","completed":"Año completado","quote":"FRASE DEL DÍA","loading":"Cargando frase…","unavailable":"La frase del día no está disponible en este momento.","themes":"Temas visuales","violet":"Violeta espacial","ocean":"Azul eléctrico","rose":"Rojo carmesí","light":"Claro"},"en":{"brand":"YEAR COUNTDOWN","home":"Year Countdown, home","language":"Language","currentYear":"Current year","yearCaption":"A YEAR IN MOTION","nextChapter":"THE NEXT CHAPTER BEGINS IN","months":"MONTHS","month":"MONTH","days":"DAYS","day":"DAY","hours":"HOURS","minutes":"MINUTES","seconds":"SECONDS","timer":"Time remaining until New Year","yearProgress":"YEAR PROGRESS","completed":"Year completed","quote":"QUOTE OF THE DAY","loading":"Loading quote…","unavailable":"The quote of the day is unavailable right now.","themes":"Visual themes","violet":"Space violet","ocean":"Electric blue","rose":"Crimson red","light":"Light"},"fr":{"brand":"YEAR COUNTDOWN","home":"Year Countdown, accueil","language":"Langue","currentYear":"Année actuelle","yearCaption":"UNE ANNÉE EN MOUVEMENT","nextChapter":"LE PROCHAIN CHAPITRE COMMENCE DANS","months":"MOIS","month":"MOIS","days":"JOURS","day":"JOUR","hours":"HEURES","minutes":"MINUTES","seconds":"SECONDES","timer":"Temps restant jusqu’au Nouvel An","yearProgress":"PROGRESSION DE L’ANNÉE","completed":"Année écoulée","quote":"CITATION DU JOUR","loading":"Chargement de la citation…","unavailable":"La citation du jour n’est pas disponible pour le moment.","themes":"Thèmes visuels","violet":"Violet spatial","ocean":"Bleu électrique","rose":"Rouge cramoisi","light":"Clair"},"pt":{"brand":"YEAR COUNTDOWN","home":"Year Countdown, início","language":"Idioma","currentYear":"Ano atual","yearCaption":"UM ANO EM MOVIMENTO","nextChapter":"O PRÓXIMO CAPÍTULO COMEÇA EM","months":"MESES","month":"MÊS","days":"DIAS","day":"DIA","hours":"HORAS","minutes":"MINUTOS","seconds":"SEGUNDOS","timer":"Tempo restante até o Ano Novo","yearProgress":"PROGRESSO DO ANO","completed":"Ano concluído","quote":"FRASE DO DIA","loading":"Carregando frase…","unavailable":"A frase do dia não está disponível no momento.","themes":"Temas visuais","violet":"Violeta espacial","ocean":"Azul elétrico","rose":"Vermelho carmesim","light":"Claro"},"it":{"brand":"YEAR COUNTDOWN","home":"Year Countdown, inizio","language":"Lingua","currentYear":"Anno attuale","yearCaption":"UN ANNO IN MOVIMENTO","nextChapter":"IL PROSSIMO CAPITOLO INIZIA TRA","months":"MESI","month":"MESE","days":"GIORNI","day":"GIORNO","hours":"ORE","minutes":"MINUTI","seconds":"SECONDI","timer":"Tempo rimanente a Capodanno","yearProgress":"PROGRESSO DELL’ANNO","completed":"Anno completato","quote":"CITAZIONE DEL GIORNO","loading":"Caricamento della citazione…","unavailable":"La citazione del giorno non è al momento disponibile.","themes":"Temi visivi","violet":"Viola spaziale","ocean":"Blu elettrico","rose":"Rosso cremisi","light":"Chiaro"},"de":{"brand":"YEAR COUNTDOWN","home":"Year Countdown, Startseite","language":"Sprache","currentYear":"Aktuelles Jahr","yearCaption":"EIN JAHR IN BEWEGUNG","nextChapter":"DAS NÄCHSTE KAPITEL BEGINNT IN","months":"MONATE","month":"MONAT","days":"TAGE","day":"TAG","hours":"STUNDEN","minutes":"MINUTEN","seconds":"SEKUNDEN","timer":"Verbleibende Zeit bis Neujahr","yearProgress":"JAHRESFORTSCHRITT","completed":"Jahr abgeschlossen","quote":"ZITAT DES TAGES","loading":"Zitat wird geladen…","unavailable":"Das Zitat des Tages ist derzeit nicht verfügbar.","themes":"Visuelle Designs","violet":"Weltraumviolett","ocean":"Elektrisches Blau","rose":"Karmesinrot","light":"Hell"},"zh-CN":{"brand":"YEAR COUNTDOWN","home":"Year Countdown，主页","language":"语言","currentYear":"当前年份","yearCaption":"流动中的一年","nextChapter":"距离新篇章开始还有","months":"个月","month":"个月","days":"天","day":"天","hours":"小时","minutes":"分钟","seconds":"秒","timer":"距离新年还剩","yearProgress":"年度进度","completed":"已完成","quote":"每日一句","loading":"正在加载…","unavailable":"暂时无法获取今日句子。","themes":"视觉主题","violet":"星空紫","ocean":"电光蓝","rose":"深红色","light":"浅色"},"ja":{"brand":"YEAR COUNTDOWN","home":"Year Countdown、ホーム","language":"言語","currentYear":"現在の年","yearCaption":"動き続ける一年","nextChapter":"新しい章の始まりまで","months":"か月","month":"か月","days":"日","day":"日","hours":"時間","minutes":"分","seconds":"秒","timer":"新年までの残り時間","yearProgress":"年間の進捗","completed":"経過","quote":"今日の名言","loading":"名言を読み込み中…","unavailable":"今日の名言を現在取得できません。","themes":"ビジュアルテーマ","violet":"スペースバイオレット","ocean":"エレクトリックブルー","rose":"クリムゾンレッド","light":"ライト"},"ru":{"brand":"YEAR COUNTDOWN","home":"Year Countdown, главная","language":"Язык","currentYear":"Текущий год","yearCaption":"ГОД В ДВИЖЕНИИ","nextChapter":"ДО НАЧАЛА НОВОЙ ГЛАВЫ ОСТАЛОСЬ","months":"МЕСЯЦЕВ","month":"МЕСЯЦ","days":"ДНЕЙ","day":"ДЕНЬ","hours":"ЧАСОВ","minutes":"МИНУТ","seconds":"СЕКУНД","timer":"Осталось до Нового года","yearProgress":"ПРОГРЕСС ГОДА","completed":"Год завершён","quote":"ЦИТАТА ДНЯ","loading":"Загрузка цитаты…","unavailable":"Цитата дня сейчас недоступна.","themes":"Визуальные темы","violet":"Космический фиолетовый","ocean":"Электрический синий","rose":"Малиновый","light":"Светлая"}} as const
+type Language = keyof typeof translations
+const language = ref<Language>('es')
+const languageMenuOpen = ref(false)
+const t = computed(() => translations[language.value])
+
 type DailyQuote = { text: string; author: string }
 const dailyQuote = ref<DailyQuote | null>(null)
 const quoteLoading = ref(true)
@@ -114,11 +127,11 @@ const countdown = computed<CountdownPart[]>(() => {
   const second = Math.floor(remaining / 1_000)
 
   return [
-    { value: String(months).padStart(2, '0'), label: months === 1 ? 'mes' : 'meses' },
-    { value: String(day).padStart(2, '0'), label: day === 1 ? 'día' : 'días' },
-    { value: String(hour).padStart(2, '0'), label: 'horas' },
-    { value: String(minute).padStart(2, '0'), label: 'minutos' },
-    { value: String(second).padStart(2, '0'), label: 'segundos' },
+    { value: String(months).padStart(2, '0'), label: months === 1 ? t.value.month : t.value.months },
+    { value: String(day).padStart(2, '0'), label: day === 1 ? t.value.day : t.value.days },
+    { value: String(hour).padStart(2, '0'), label: t.value.hours },
+    { value: String(minute).padStart(2, '0'), label: t.value.minutes },
+    { value: String(second).padStart(2, '0'), label: t.value.seconds },
   ]
 })
 
@@ -131,11 +144,19 @@ const particles = Array.from({ length: 34 }, (_, index) => ({
   size: `${index % 5 === 0 ? 3 : 2}px`,
 }))
 
+watch(language, (value) => {
+  localStorage.setItem('year-countdown-language', value)
+  languageMenuOpen.value = false
+})
+
 watch(theme, (value) => {
   localStorage.setItem('year-countdown-theme', value)
 })
 
 onMounted(() => {
+  const savedLanguage = localStorage.getItem('year-countdown-language') as Language | null
+  if (savedLanguage && savedLanguage in translations) language.value = savedLanguage
+
   const savedTheme = localStorage.getItem('year-countdown-theme') as ThemeName | null
   if (savedTheme && ['violet', 'ocean', 'rose', 'light'].includes(savedTheme)) {
     theme.value = savedTheme
@@ -175,16 +196,29 @@ onUnmounted(() => {
     </div>
 
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Year Countdown, inicio">
+      <a class="brand" href="#" :aria-label="t.home">
         <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span>YEAR<span class="brand-light">COUNTDOWN</span></span>
+        <span>{{ t.brand.split(' ')[0] }}<span class="brand-light">{{ t.brand.split(' ')[1] }}</span></span>
       </a>
-      <span class="header-year">{{ year }}</span>
+      <div class="header-actions">
+        <span class="header-year">{{ year }}</span>
+        <div class="language-picker">
+          <button class="language-trigger" type="button" :aria-label="t.language" :aria-expanded="languageMenuOpen" @click="languageMenuOpen = !languageMenuOpen">
+            <span class="language-flag">{{ languages.find((item) => item.id === language)?.flag }}</span>
+            <span class="language-code">{{ language }}</span><span class="language-chevron">⌄</span>
+          </button>
+          <div v-if="languageMenuOpen" class="language-menu" role="menu" :aria-label="t.language">
+            <button v-for="item in languages" :key="item.id" type="button" role="menuitemradio" :aria-checked="language === item.id" :class="['language-option', { selected: language === item.id }]" @click="language = item.id">
+              <span class="language-flag">{{ item.flag }}</span><span>{{ item.name }}</span><span v-if="language === item.id" class="language-check">✓</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </header>
 
-    <section class="hero" aria-label="Cuenta atrás para el próximo año">
+    <section class="hero"  :aria-label="t.timer">
       <div class="year-lockup">
-        <div class="year-number" aria-label="Año actual">
+        <div class="year-number"  :aria-label="t.currentYear">
           <span
             v-for="(digit, index) in String(year)"
             :key="index"
@@ -193,16 +227,16 @@ onUnmounted(() => {
         </div>
         <div class="year-caption">
           <span class="caption-rule"></span>
-          <span>UN AÑO EN MOVIMIENTO</span>
+          <span>{{ t.yearCaption }}</span>
           <span class="caption-rule"></span>
         </div>
       </div>
 
       <div class="countdown-intro">
-        <p class="countdown-kicker">EL PRÓXIMO CAPÍTULO COMIENZA EL</p>
+        <p class="countdown-kicker">{{ t.nextChapter }}</p>
       </div>
 
-      <div class="countdown-grid" role="timer" aria-label="Tiempo restante para Año Nuevo">
+      <div class="countdown-grid" role="timer" :aria-label="t.timer">
         <div v-for="(part, index) in countdown" :key="part.label" class="time-unit">
           <div class="time-value-wrap">
             <span class="time-value">{{ part.value }}</span>
@@ -214,7 +248,7 @@ onUnmounted(() => {
 
       <section class="year-progress" aria-label="Progreso del año">
         <div class="progress-heading">
-          <span>PROGRESO DEL AÑO</span>
+          <span>{{ t.yearProgress }}</span>
           <span class="progress-number">{{ progressLabel }}<small>%</small></span>
         </div>
         <div
@@ -223,7 +257,7 @@ onUnmounted(() => {
           :aria-valuenow="Number(progressLabel)"
           aria-valuemin="0"
           aria-valuemax="100"
-          :aria-label="`Año completado: ${progressLabel}%`"
+          :aria-label="`${t.completed}: ${progressLabel}%`"
         >
           <div class="progress-fill" :style="{ width: `${progressPercent}%` }">
             <span class="progress-glow"></span>
@@ -236,10 +270,10 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <section class="daily-quote" aria-label="Frase del día">
-        <div class="quote-heading"><span class="quote-ornament">“</span> FRASE DEL DÍA</div>
-        <p v-if="quoteLoading" class="quote-status">Cargando frase…</p>
-        <p v-else-if="!dailyQuote" class="quote-status">La frase del día no está disponible en este momento.</p>
+      <section class="daily-quote"  :aria-label="t.quote">
+        <div class="quote-heading"><span class="quote-ornament">“</span> {{ t.quote }}</div>
+        <p v-if="quoteLoading" class="quote-status">{{ t.loading }}</p>
+        <p v-else-if="!dailyQuote" class="quote-status">{{ t.unavailable }}</p>
         <template v-else>
           <blockquote>{{ dailyQuote.text }}</blockquote>
           <div class="quote-attribution">
@@ -249,14 +283,12 @@ onUnmounted(() => {
       </section>
     </section>
 
-    <nav class="theme-rail" aria-label="Temas visuales">
-      <button v-for="option in [{ id: 'violet', label: 'Violeta espacial', color: '#a98bff' }, { id: 'ocean', label: 'Azul eléctrico', color: '#69baff' }, { id: 'rose', label: 'Rojo carmesí', color: '#ff6687' }, { id: 'light', label: 'Claro', color: '#f1eff8' }]" :key="option.id" type="button" :class="['theme-dot', { active: theme === option.id }]" :style="{ '--dot-color': option.color }" :aria-label="option.label" :aria-pressed="theme === option.id" @click="theme = option.id as ThemeName"><span></span></button>
+    <nav class="theme-rail" :aria-label="t.themes">
+      <button v-for="option in [{ id: 'violet', label: t.violet, color: '#a98bff' }, { id: 'ocean', label: t.ocean, color: '#69baff' }, { id: 'rose', label: t.rose, color: '#ff6687' }, { id: 'light', label: t.light, color: '#f1eff8' }]" :key="option.id" type="button" :class="['theme-dot', { active: theme === option.id }]" :style="{ '--dot-color': option.color }" :aria-label="option.label" :aria-pressed="theme === option.id" @click="theme = option.id as ThemeName"><span></span></button>
     </nav>
 
     <footer class="footer">
-      <span>CADA SEGUNDO CUENTA.</span>
       <span class="footer-center"><i></i> {{ year }} <b>—</b> {{ year + 1 }}</span>
-      <span>HECHO PARA MIRAR HACIA ADELANTE</span>
     </footer>
   </main>
 </template>
