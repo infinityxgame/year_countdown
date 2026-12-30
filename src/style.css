@@ -123,3 +123,117 @@ button, a { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+
+/* Theme selector */
+.topbar { gap: 20px; }
+.theme-control { display: flex; align-items: center; gap: 10px; color: #858398; font: 9px var(--mono); letter-spacing: .16em; }
+.theme-select {
+  max-width: 180px;
+  padding: 9px 30px 9px 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 6px;
+  outline: none;
+  color: #e8e3f6;
+  background: rgba(255,255,255,.045);
+  font: 10px var(--mono);
+  letter-spacing: .02em;
+  cursor: pointer;
+}
+.theme-select:focus-visible { border-color: var(--theme-accent, #a98bff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-accent, #a98bff) 25%, transparent); }
+.theme-select option { color: #f5f4fa; background: #171522; }
+
+/* Daily quotation */
+.daily-quote {
+  width: min(100%, 670px);
+  margin: 54px auto 0;
+  padding: 24px 28px 22px;
+  border: 1px solid rgba(255,255,255,.085);
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+  text-align: center;
+}
+.quote-heading { display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--theme-accent, #a98bff); font: 9px var(--mono); letter-spacing: .2em; }
+.quote-ornament { font: 700 27px/ .7 Georgia, serif; opacity: .8; }
+.daily-quote blockquote { margin: 16px auto 13px; color: #eeebf7; font-size: clamp(16px, 2.2vw, 21px); font-weight: 500; line-height: 1.55; letter-spacing: -.025em; }
+.quote-attribution { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 13px; }
+.quote-author { color: #c7bfdc; font: 11px var(--mono); }
+.quote-work { color: #777489; font: 10px var(--mono); }
+.quote-source { display: inline-block; margin-top: 17px; color: var(--theme-accent, #a98bff); font: 8px var(--mono); letter-spacing: .14em; text-decoration: none; opacity: .8; transition: opacity .2s; }
+.quote-source:hover { opacity: 1; }
+
+/* Palette variants */
+.theme-ocean { --theme-accent: #69baff; }
+.theme-ocean .page-shell { background: radial-gradient(ellipse at 50% 43%, rgba(33,105,169,.2), transparent 44%), radial-gradient(ellipse at 50% 100%, rgba(20,69,112,.17), transparent 45%), #070d16; }
+.theme-ocean .ambient-one { background: #2678c7; }
+.theme-ocean .ambient-two { background: #1a9cb0; }
+.theme-ocean .particle { background: #9ad9ff; box-shadow: 0 0 12px 2px rgba(89,181,255,.5); }
+.theme-ocean .brand-mark span { background: #69baff; box-shadow: 0 0 12px rgba(105,186,255,.4); }
+.theme-ocean .year-highlight { color: #80c7ff; text-shadow: 0 0 55px rgba(75,167,255,.4); }
+.theme-ocean .eyebrow-line, .theme-ocean .caption-rule { background: linear-gradient(90deg, transparent, #69baff); }
+.theme-ocean .progress-fill { background: linear-gradient(90deg, #2769b5, #69baff 78%, #c1e8ff); box-shadow: 0 0 14px rgba(76,166,255,.4); }
+.theme-ocean .progress-marker { border-color: #b9e4ff; background: #69baff; box-shadow: 0 0 12px rgba(105,186,255,.9); }
+.theme-ocean .footer-center i { background: #69baff; box-shadow: 0 0 9px #69baff; }
+.theme-ocean .daily-quote { border-color: rgba(105,186,255,.17); }
+.theme-ocean .progress-number { color: #c5e6ff; }
+
+.theme-rose { --theme-accent: #ff6687; }
+.theme-rose .page-shell { background: radial-gradient(ellipse at 50% 43%, rgba(151,35,75,.19), transparent 44%), radial-gradient(ellipse at 50% 100%, rgba(92,24,57,.17), transparent 45%), #10080e; }
+.theme-rose .ambient-one { background: #c52e68; }
+.theme-rose .ambient-two { background: #8f315e; }
+.theme-rose .particle { background: #ffb0c3; box-shadow: 0 0 12px 2px rgba(255,93,139,.45); }
+.theme-rose .brand-mark span { background: #ff6687; box-shadow: 0 0 12px rgba(255,102,135,.4); }
+.theme-rose .year-highlight { color: #ff8ca5; text-shadow: 0 0 55px rgba(255,82,130,.4); }
+.theme-rose .eyebrow-line, .theme-rose .caption-rule { background: linear-gradient(90deg, transparent, #ff6687); }
+.theme-rose .progress-fill { background: linear-gradient(90deg, #a52e59, #ff6687 78%, #ffc0d0); box-shadow: 0 0 14px rgba(255,82,130,.4); }
+.theme-rose .progress-marker { border-color: #ffd0dc; background: #ff6687; box-shadow: 0 0 12px rgba(255,102,135,.9); }
+.theme-rose .footer-center i { background: #ff6687; box-shadow: 0 0 9px #ff6687; }
+.theme-rose .daily-quote { border-color: rgba(255,102,135,.17); }
+.theme-rose .progress-number { color: #ffd0dc; }
+
+.theme-light { --theme-accent: #7655c9; }
+.theme-light .page-shell { color: #25213a; background: radial-gradient(ellipse at 50% 43%, rgba(177,153,235,.2), transparent 45%), #f1eff8; }
+.theme-light .ambient-one { background: #b7a0ef; opacity: .22; }
+.theme-light .ambient-two { background: #9ab6df; opacity: .2; }
+.theme-light .ambient-grid { opacity: .35; background-image: linear-gradient(rgba(76,61,117,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(76,61,117,.07) 1px, transparent 1px); }
+.theme-light .particle { background: #8a70d1; box-shadow: 0 0 10px 1px rgba(116,83,194,.25); }
+.theme-light .topbar, .theme-light .footer { border-color: rgba(55,43,87,.13); }
+.theme-light .brand { color: #27213b; }
+.theme-light .brand-light { color: #77718b; }
+.theme-light .brand-mark span { background: #7655c9; box-shadow: none; }
+.theme-light .year-number { color: #29243d; text-shadow: 0 8px 45px rgba(91,66,151,.12); }
+.theme-light .year-highlight { color: #7655c9; text-shadow: 0 0 35px rgba(118,85,201,.2); }
+.theme-light .eyebrow, .theme-light .year-caption { color: #77718b; }
+.theme-light .eyebrow-line, .theme-light .caption-rule { background: linear-gradient(90deg, transparent, #8d70d1); }
+.theme-light .countdown-kicker { color: #3b3454; }
+.theme-light .countdown-date, .theme-light .time-label { color: #77718b; }
+.theme-light .time-value { color: #302a47; text-shadow: none; }
+.theme-light .time-separator { color: #9a8abf; }
+.theme-light .progress-heading { color: #625b78; }
+.theme-light .progress-number { color: #59418e; }
+.theme-light .progress-number small { color: #7c68aa; }
+.theme-light .progress-track { background: rgba(61,48,91,.13); }
+.theme-light .progress-foot { color: #77718b; }
+.theme-light .progress-fill { background: linear-gradient(90deg, #7655c9, #a88ee8 78%, #cdbcf7); }
+.theme-light .progress-marker { border-color: #fff; background: #7655c9; }
+.theme-light .footer { color: #716b83; }
+.theme-light .footer-center { color: #59418e; }
+.theme-light .footer-center i { background: #7655c9; box-shadow: 0 0 8px rgba(118,85,201,.5); }
+.theme-light .daily-quote { border-color: rgba(74,57,119,.15); background: rgba(255,255,255,.42); }
+.theme-light .daily-quote blockquote { color: #302a47; }
+.theme-light .quote-author { color: #51476e; }
+.theme-light .quote-work { color: #77718b; }
+.theme-light .theme-control { color: #716b83; }
+.theme-light .theme-select { color: #38314f; border-color: rgba(74,57,119,.2); background: rgba(255,255,255,.55); }
+.theme-light .theme-select option { color: #302a47; background: #f1eff8; }
+
+@media (max-width: 700px) {
+  .theme-control { gap: 6px; font-size: 8px; }
+  .theme-select { max-width: 145px; padding: 8px 22px 8px 8px; font-size: 9px; }
+  .daily-quote { margin-top: 42px; padding: 21px 17px 19px; }
+}
+@media (max-width: 390px) {
+  .topbar { gap: 8px; }
+  .theme-control > span { display: none; }
+  .theme-select { max-width: 130px; }
+}
