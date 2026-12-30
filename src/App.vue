@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { quotes } from './data/quotes'
 import { languages, translations, type Language } from './i18n'
 
 type CountdownPart = {
@@ -18,17 +17,9 @@ const t = computed(() => translations[language.value])
 const startDateLabel = computed(() => new Intl.DateTimeFormat(language.value, { day: '2-digit', month: 'short' }).format(new Date(year.value, 0, 1)).toUpperCase())
 const endDateLabel = computed(() => new Intl.DateTimeFormat(language.value, { day: '2-digit', month: 'short' }).format(new Date(year.value, 11, 31)).toUpperCase())
 
-type DailyQuote = { text: string; author: string }
+type DailyQuote = { text: string; author: string; sourceUrl: string }
 const dailyQuote = ref<DailyQuote | null>(null)
 const quoteLoading = ref(true)
-const quoteError = ref(false)
-
-function getAttributedFallback(): DailyQuote {
-  const day = new Date()
-  const dayIndex = Math.floor(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86_400_000)
-  const quote = quotes[((dayIndex % quotes.length) + quotes.length) % quotes.length]
-  return { text: quote.text, author: quote.author }
-}
 
 function isValidAuthor(value: string, quoteText: string): boolean {
   const author = value.replace(/\\s+/g, ' ').trim()
@@ -39,7 +30,6 @@ function isValidAuthor(value: string, quoteText: string): boolean {
 
 async function loadDailyQuote() {
   quoteLoading.value = true
-  quoteError.value = false
   try {
     const params = new URLSearchParams({
       action: 'parse',
@@ -64,7 +54,13 @@ async function loadDailyQuote() {
           ?? cellTexts.find((value) => value.length > 20 && /[.!?…]$/.test(value)) ?? '')
           .replace(/^[«“]+/, '').replace(/[»”]+$/, '').trim()
         const author = cellTexts.find((value) => isValidAuthor(value, text)) ?? ''
-        return { text, author }
+        const authorLink = Array.from(row.querySelectorAll('a')).find((link) =>
+          (link.textContent ?? '').replace(/\s+/g, ' ').trim() === author,
+        ) as HTMLAnchorElement | undefined
+        const sourceUrl = authorLink?.getAttribute('href')
+          ? new URL(authorLink.getAttribute('href')!, 'https://es.wikiquote.org').toString()
+          : 'https://es.wikiquote.org/wiki/Wikiquote:Frase_del_d%C3%ADa/Frase_del_d%C3%ADa'
+        return { text, author, sourceUrl }
       })
       .filter((candidate) => candidate.text.length > 12 && isValidAuthor(candidate.author, candidate.text))
 
@@ -72,9 +68,28 @@ async function loadDailyQuote() {
     if (!selected) throw new Error('No hay una frase con autor identificable')
     dailyQuote.value = selected
   } catch {
-    // Nunca mostramos citas anónimas: si la fuente diaria no aporta autor,
-    // usamos una cita editorial alternativa cuya atribución está definida.
-    dailyQuote.value = getAttributedFallback()
+    // Segunda fuente online: mantiene las citas atribuidas sin depender de un catálogo local.
+    try {
+      const languageCodes: Record<Language, string> = {
+        es: 'es', en: 'en', fr: 'fr', pt: 'pt', it: 'it', de: 'de',
+        'zh-CN': 'cn', ja: 'jp', ru: 'ru',
+      }
+      const fallbackUrl = new URL('https://behindthequotes.com/api/v1/quotes/random')
+      fallbackUrl.searchParams.set('lang', languageCodes[language.value])
+      fallbackUrl.searchParams.set('count', '1')
+      fallbackUrl.searchParams.set('ref', 'year_countdown')
+      const fallbackResponse = await fetch(fallbackUrl)
+      if (!fallbackResponse.ok) throw new Error('Fuente alternativa no disponible')
+      const fallbackData = await fallbackResponse.json()
+      const item = fallbackData.items?.find((entry: any) =>
+        typeof entry.title === 'string' && entry.title.trim().length > 12
+        && typeof entry.speaker?.name === 'string' && isValidAuthor(entry.speaker.name, entry.title),
+      )
+      if (!item || typeof item.url !== 'string') throw new Error('La fuente alternativa no devolvió una cita atribuida')
+      dailyQuote.value = { text: item.title.trim(), author: item.speaker.name.trim(), sourceUrl: item.url }
+    } catch {
+      dailyQuote.value = null
+    }
   } finally {
     quoteLoading.value = false
   }
@@ -272,7 +287,7 @@ onUnmounted(() => {
         <template v-else>
           <blockquote>{{ dailyQuote.text }}</blockquote>
           <div class="quote-attribution">
-            <span class="quote-author">{{ dailyQuote.author }}</span>
+            <a class="quote-author" :href="dailyQuote.sourceUrl" target="_blank" rel="noopener noreferrer">{{ dailyQuote.author }}</a>
           </div>
         </template>
       </section>
