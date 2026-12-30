@@ -654,3 +654,48 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
 @media (prefers-reduced-motion: reduce) {
   .page-shell .ambient-one, .fullscreen-trigger { transition: none; }
 }
+
+/* Fullscreen layout refinements */
+.fullscreen-mode .fullscreen-trigger,
+.fullscreen-mode .language-picker {
+  display: none;
+}
+.fullscreen-mode .topbar {
+  height: 82px;
+  flex-basis: 82px;
+  padding-top: 18px;
+}
+.fullscreen-mode .brand {
+  transform: translateY(12px);
+}
+.fullscreen-exit-hint {
+  display: block;
+  margin-bottom: 9px;
+  color: #aaa5bb;
+  font: 600 10px/1.4 'Manrope', sans-serif;
+  letter-spacing: .06em;
+  text-align: center;
+}
+.theme-light .fullscreen-exit-hint {
+  color: #716b83;
+}
+.fullscreen-mode .footer {
+  min-height: 62px;
+  flex-basis: 62px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+@media (max-width: 700px) {
+  .fullscreen-mode .topbar {
+    height: 66px;
+    flex-basis: 66px;
+  }
+  .fullscreen-mode .brand {
+    transform: translateY(8px);
+  }
+  .fullscreen-exit-hint {
+    font-size: 9px;
+    letter-spacing: .01em;
+  }
+}
