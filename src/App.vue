@@ -11,7 +11,10 @@ const now = ref(new Date())
 type ThemeName = 'violet' | 'ocean' | 'rose' | 'light'
 const theme = ref<ThemeName>('violet')
 const pullDistance = ref(0)
+const pullOffsetX = ref(0)
+const pullAngle = ref(0)
 const pullActive = ref(false)
+let pullStartX = 0
 let pullStartY = 0
 let pullResetTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -26,25 +29,34 @@ function startThemePull(event: PointerEvent): void {
   if (event.button !== 0) return
   event.preventDefault()
   if (pullResetTimer) clearTimeout(pullResetTimer)
+  pullStartX = event.clientX
   pullStartY = event.clientY
   pullDistance.value = 0
+  pullOffsetX.value = 0
+  pullAngle.value = 0
   pullActive.value = true
   ;(event.currentTarget as HTMLButtonElement).setPointerCapture(event.pointerId)
 }
 
 function moveThemePull(event: PointerEvent): void {
   if (!pullActive.value) return
-  pullDistance.value = Math.max(0, Math.min(58, event.clientY - pullStartY))
+  const deltaX = Math.max(-42, Math.min(42, event.clientX - pullStartX))
+  const deltaY = Math.max(-12, Math.min(82, event.clientY - pullStartY))
+  pullOffsetX.value = deltaX
+  pullDistance.value = deltaY
+  pullAngle.value = Math.atan2(deltaX, Math.max(18, 38 + deltaY)) * (180 / Math.PI)
 }
 
 function finishThemePull(): void {
   if (!pullActive.value) return
-  const completed = pullDistance.value >= 24
+  const completed = pullDistance.value >= 20 || Math.abs(pullOffsetX.value) >= 30
   pullActive.value = false
   if (completed) advanceTheme()
   pullResetTimer = setTimeout(() => {
     pullDistance.value = 0
-  }, 180)
+    pullOffsetX.value = 0
+    pullAngle.value = 0
+  }, 260)
 }
 
 function cancelThemePull(): void {
@@ -499,7 +511,7 @@ onUnmounted(() => {
           type="button"
           :aria-label="shortcuts.themes"
           :title="shortcuts.themes"
-          :style="{ '--pull-distance': `${pullDistance}px`, '--pull-length': `${34 + pullDistance}px` }"
+          :style="{ '--pull-distance': `${pullDistance}px`, '--pull-x': `${pullOffsetX}px`, '--pull-angle': `${pullAngle}deg`, '--pull-length': `${42 + pullDistance}px` }"
           @pointerdown="startThemePull"
           @pointermove="moveThemePull"
           @pointerup="finishThemePull"
