@@ -944,9 +944,9 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
     top: calc(76px + var(--pull-distance, 0px));
   }
   .theme-pull-hint {
-    top: 73px;
+    top: 7px;
     left: auto;
-    right: 13px;
+    right: 46px;
     display: flex;
     flex-direction: row-reverse;
     align-items: center;
@@ -960,8 +960,8 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
     backdrop-filter: blur(8px);
   }
   .theme-pull-hint-arrow {
-    width: 24px;
-    height: 32px;
+    width: 19px;
+    height: 27px;
     transform: rotate(-35deg);
     filter: brightness(0) invert(1);
   }
