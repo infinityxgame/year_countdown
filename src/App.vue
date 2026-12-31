@@ -623,15 +623,16 @@ onUnmounted(() => {
             :class="['year-static', { 'year-highlight': index === 3 }]"
           >{{ digit }}</span>
         </div>
-    <nav class="theme-rail" :aria-label="t.themes">
-      <button v-for="option in [{ id: 'violet', label: t.violet, color: '#a98bff' }, { id: 'ocean', label: t.ocean, color: '#69baff' }, { id: 'rose', label: t.rose, color: '#ff6687' }, { id: 'light', label: t.light, color: '#f1eff8' }]" :key="option.id" type="button" :class="['theme-dot', { active: theme === option.id }]" :style="{ '--dot-color': option.color }" :aria-label="option.label" :aria-pressed="theme === option.id" @click="theme = option.id as ThemeName"><span></span></button>
-    </nav>
 
         <div class="year-caption">
           <span class="caption-rule"></span>
           <span>{{ t.yearCaption }}</span>
           <span class="caption-rule"></span>
         </div>
+
+    <nav class="theme-rail" :aria-label="t.themes">
+      <button v-for="option in [{ id: 'violet', label: t.violet, color: '#a98bff' }, { id: 'ocean', label: t.ocean, color: '#69baff' }, { id: 'rose', label: t.rose, color: '#ff6687' }, { id: 'light', label: t.light, color: '#f1eff8' }]" :key="option.id" type="button" :class="['theme-dot', { active: theme === option.id }]" :style="{ '--dot-color': option.color }" :aria-label="option.label" :aria-pressed="theme === option.id" @click="theme = option.id as ThemeName"><span></span></button>
+    </nav>
       </div>
 
       <div class="countdown-intro">
