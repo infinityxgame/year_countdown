@@ -22,7 +22,7 @@ const messages = {
   "violet": "スペースバイオレット",
   "ocean": "エレクトリックブルー",
   "rose": "クリムゾンレッド",
-  "light": "ライト"
+  "light": "ライト",
   "pullHint": "引っ張って"
 } as const
 
