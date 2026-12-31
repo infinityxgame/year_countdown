@@ -917,3 +917,65 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
 @media (prefers-reduced-motion: reduce) {
   .theme-pull-handle { transition: none; }
 }
+
+
+/* Mobile layout: keep the theme selector under the year caption and the pull hint beside the handle. */
+@media (max-width: 700px) {
+  .theme-rail {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: 5;
+    flex-direction: row;
+    justify-content: center;
+    gap: 14px;
+    margin: -7px auto 12px;
+    transform: none;
+  }
+  .theme-dot { width: 22px; height: 22px; }
+  .theme-dot span { width: 11px; height: 11px; }
+
+  .year-lockup { margin-bottom: 8px; }
+
+  .theme-pull-control {
+    height: 76px;
+  }
+  .theme-pull-handle {
+    top: calc(76px + var(--pull-distance, 0px));
+  }
+  .theme-pull-hint {
+    top: 73px;
+    left: auto;
+    right: 13px;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 3px;
+    width: max-content;
+    padding: 4px 7px 4px 5px;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 999px;
+    background: rgba(12,11,22,.78);
+    box-shadow: 0 3px 12px rgba(0,0,0,.2);
+    backdrop-filter: blur(8px);
+  }
+  .theme-pull-hint-arrow {
+    width: 24px;
+    height: 32px;
+    transform: rotate(-35deg);
+    filter: brightness(0) invert(1);
+  }
+  .theme-pull-hint-label {
+    margin-top: 0;
+    color: #fff;
+    font-size: 9px;
+    letter-spacing: .07em;
+    text-shadow: none;
+  }
+  .theme-light .theme-pull-hint {
+    border-color: rgba(74,57,119,.22);
+    background: rgba(248,246,253,.94);
+  }
+  .theme-light .theme-pull-hint-arrow { filter: brightness(0) saturate(100%) invert(12%) sepia(16%) saturate(1500%) hue-rotate(215deg); }
+  .theme-light .theme-pull-hint-label { color: #171323; }
+}
