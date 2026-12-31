@@ -23,6 +23,7 @@ const messages = {
   "ocean": "电光蓝",
   "rose": "深红色",
   "light": "浅色"
+  "pullHint": "拉我"
 } as const
 
 export default messages
