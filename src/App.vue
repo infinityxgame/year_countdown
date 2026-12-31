@@ -17,6 +17,7 @@ const pullActive = ref(false)
 let pullStartX = 0
 let pullStartY = 0
 let pullResetTimer: ReturnType<typeof setTimeout> | undefined
+let pullAnimationFrame = 0
 
 const themeCycle: ThemeName[] = ['violet', 'ocean', 'rose', 'light']
 
@@ -25,7 +26,7 @@ const themeCycle: ThemeName[] = ['violet', 'ocean', 'rose', 'light']
 const pullCordPath = computed(() => {
   const dx = pullOffsetX.value
   const endX = 55 + dx
-  const endY = 62 + pullDistance.value
+  const endY = 112 + pullDistance.value
   const direction = dx === 0 ? 1 : Math.sign(dx)
   const bow = Math.min(13, 4 + Math.abs(dx) * 0.13 + Math.abs(pullDistance.value) * 0.035)
   const firstX = 55 - dx * 0.08 - direction * bow * 0.35
@@ -42,6 +43,7 @@ function startThemePull(event: PointerEvent): void {
   if (event.button !== 0) return
   event.preventDefault()
   if (pullResetTimer) clearTimeout(pullResetTimer)
+  if (pullAnimationFrame) cancelAnimationFrame(pullAnimationFrame)
   pullStartX = event.clientX
   pullStartY = event.clientY
   pullDistance.value = 0
@@ -60,26 +62,45 @@ function moveThemePull(event: PointerEvent): void {
   pullAngle.value = Math.atan2(deltaX, Math.max(18, 38 + deltaY)) * (180 / Math.PI)
 }
 
+function animatePullReturn(): void {
+  if (pullAnimationFrame) cancelAnimationFrame(pullAnimationFrame)
+  const startDistance = pullDistance.value
+  const startX = pullOffsetX.value
+  const startAngle = pullAngle.value
+  const startedAt = performance.now()
+  const duration = 520
+
+  const frame = (time: number) => {
+    const progress = Math.min(1, (time - startedAt) / duration)
+    const eased = 1 - Math.pow(1 - progress, 3)
+    pullDistance.value = startDistance * (1 - eased)
+    pullOffsetX.value = startX * (1 - eased)
+    pullAngle.value = startAngle * (1 - eased)
+    if (progress < 1) {
+      pullAnimationFrame = requestAnimationFrame(frame)
+    } else {
+      pullAnimationFrame = 0
+      pullDistance.value = 0
+      pullOffsetX.value = 0
+      pullAngle.value = 0
+    }
+  }
+
+  pullAnimationFrame = requestAnimationFrame(frame)
+}
+
 function finishThemePull(): void {
   if (!pullActive.value) return
   const completed = pullDistance.value >= 20 || Math.abs(pullOffsetX.value) >= 30
   pullActive.value = false
   if (completed) advanceTheme()
-  pullResetTimer = setTimeout(() => {
-    pullDistance.value = 0
-    pullOffsetX.value = 0
-    pullAngle.value = 0
-  }, 260)
+  animatePullReturn()
 }
 
 function cancelThemePull(): void {
   if (!pullActive.value) return
   pullActive.value = false
-  pullResetTimer = setTimeout(() => {
-    pullDistance.value = 0
-    pullOffsetX.value = 0
-    pullAngle.value = 0
-  }, 180)
+  animatePullReturn()
 }
 
 function handleThemePullClick(event: MouseEvent): void {
