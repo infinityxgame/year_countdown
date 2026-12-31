@@ -20,16 +20,17 @@ let pullResetTimer: ReturnType<typeof setTimeout> | undefined
 
 const themeCycle: ThemeName[] = ['violet', 'ocean', 'rose', 'light']
 
-// The SVG rope ends at the exact center of the grab handle.
-// Two bezier sections give it a soft, slightly wavy silhouette while dragging.
+// A long, relaxed cord: its endpoint is mathematically tied to the handle center.
+// The curve bows gently at rest and trails opposite the pull, like a soft hanging cord.
 const pullCordPath = computed(() => {
-  const endX = 55 + pullOffsetX.value
-  const endY = 38 + pullDistance.value
-  const sway = Math.max(3, Math.min(15, Math.abs(pullOffsetX.value) * 0.22 + pullDistance.value * 0.07))
-  const direction = pullOffsetX.value === 0 ? 1 : Math.sign(pullOffsetX.value)
-  const midX = 55 + pullOffsetX.value * 0.48 + direction * sway
-  const midY = endY * 0.52
-  return `M 55 0 C ${55 - direction * sway * 0.45} ${endY * 0.2}, ${midX - sway} ${endY * 0.38}, ${midX} ${midY} S ${endX + direction * sway * 0.35} ${endY * 0.83}, ${endX} ${endY}`
+  const dx = pullOffsetX.value
+  const endX = 55 + dx
+  const endY = 62 + pullDistance.value
+  const direction = dx === 0 ? 1 : Math.sign(dx)
+  const bow = Math.min(13, 4 + Math.abs(dx) * 0.13 + Math.abs(pullDistance.value) * 0.035)
+  const firstX = 55 - dx * 0.08 - direction * bow * 0.35
+  const secondX = endX - dx * 0.16 + direction * bow
+  return `M 55 0 C ${firstX} ${endY * 0.34}, ${secondX} ${endY * 0.68}, ${endX} ${endY}`
 })
 
 function advanceTheme(): void {
