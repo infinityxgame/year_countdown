@@ -22,7 +22,7 @@ const messages = {
   "violet": "Violet spatial",
   "ocean": "Bleu électrique",
   "rose": "Rouge cramoisi",
-  "light": "Clair"
+  "light": "Clair",
   "pullHint": "TIREZ-MOI"
 } as const
 
