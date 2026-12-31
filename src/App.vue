@@ -64,7 +64,9 @@ const quoteTranslations = ref<Partial<Record<Language, string>>>({})
 const translationPromises = new Map<string, Promise<void>>()
 
 const displayedQuoteText = computed(() =>
-  dailyQuote.value ? quoteTranslations.value[language.value] ?? dailyQuote.value.text : '',
+  dailyQuote.value
+    ? (language.value === 'es' ? dailyQuote.value.text : quoteTranslations.value[language.value] ?? dailyQuote.value.text)
+    : '',
 )
 const displayedQuoteSource = computed(() => dailyQuote.value?.sourceUrl ?? '')
 
@@ -181,6 +183,17 @@ function extractDailyQuote(html: string): Omit<DailyQuote, 'id'> | null {
   return null
 }
 
+let quoteViewRequest = 0
+
+async function prepareQuoteForLanguage(quote: DailyQuote, locale: Language): Promise<void> {
+  const request = ++quoteViewRequest
+  quoteLoading.value = true
+  if (locale !== 'es') await translateQuote(quote, locale)
+  if (request === quoteViewRequest && language.value === locale) {
+    quoteLoading.value = false
+  }
+}
+
 async function loadDailyQuote() {
   quoteLoading.value = true
   dailyQuote.value = null
@@ -209,10 +222,9 @@ async function loadDailyQuote() {
 
     const quote: DailyQuote = { id: 'wikiquote-daily', ...selected }
     dailyQuote.value = quote
-    if (language.value !== 'es') void translateQuote(quote, language.value)
+    await prepareQuoteForLanguage(quote, language.value)
   } catch {
     dailyQuote.value = null
-  } finally {
     quoteLoading.value = false
   }
 }
@@ -345,7 +357,7 @@ watch(language, (value) => {
   try { localStorage.setItem('year-countdown-language', value) } catch { /* Storage is optional. */ }
   languageMenuOpen.value = false
   updateDocumentMetadata(value)
-  if (dailyQuote.value) void translateQuote(dailyQuote.value, value)
+  if (dailyQuote.value) void prepareQuoteForLanguage(dailyQuote.value, value)
 })
 
 watch(theme, (value) => {
