@@ -24,7 +24,7 @@ const themeCycle: ThemeName[] = ['violet', 'ocean', 'rose', 'light']
 // Two bezier sections give it a soft, slightly wavy silhouette while dragging.
 const pullCordPath = computed(() => {
   const endX = 55 + pullOffsetX.value
-  const endY = 47 + pullDistance.value
+  const endY = 38 + pullDistance.value
   const sway = Math.max(3, Math.min(15, Math.abs(pullOffsetX.value) * 0.22 + pullDistance.value * 0.07))
   const direction = pullOffsetX.value === 0 ? 1 : Math.sign(pullOffsetX.value)
   const midX = 55 + pullOffsetX.value * 0.48 + direction * sway
