@@ -775,14 +775,14 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
 .fullscreen-mode .theme-rail { display: none; }
 
 
-/* Flexible ceiling-lamp pull cord */
+/* Long, soft ceiling-lamp pull cord */
 .theme-pull-control {
   position: relative;
   display: block;
-  flex: 0 0 38px;
-  width: 38px;
-  height: 76px;
-  margin: -8px 17px 0 0;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 100px;
+  margin: -7px 39px 0 0;
   padding: 0;
   overflow: visible;
   border: 0;
@@ -800,10 +800,10 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
 .theme-pull-rope {
   position: absolute;
   z-index: 1;
-  left: -36px;
+  left: -34px;
   top: 0;
   width: 110px;
-  height: 130px;
+  height: 150px;
   overflow: visible;
   pointer-events: none;
 }
@@ -814,59 +814,58 @@ body { min-height: 100svh; overflow-x: hidden; overflow-y: auto; }
   stroke-linejoin: round;
 }
 .theme-pull-rope-shadow {
-  stroke: rgba(0,0,0,.34);
-  stroke-width: 4.2;
-  transform: translate(1px, 1.5px);
+  stroke: rgba(0,0,0,.22);
+  stroke-width: 3.4;
+  transform: translate(1px, 1.2px);
 }
 .theme-pull-rope-line {
-  stroke: url(#pull-cord-gradient);
-  stroke: rgba(190,183,211,.94);
-  stroke-width: 2.4;
-  filter: drop-shadow(0 0 2px rgba(190,180,225,.28));
+  stroke: rgba(190,183,211,.9);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 1.5px rgba(190,180,225,.22));
 }
 .theme-pull-handle {
   position: absolute;
   z-index: 2;
-  top: calc(38px + var(--pull-distance, 0px));
+  top: calc(62px + var(--pull-distance, 0px));
   left: calc(50% + var(--pull-x, 0px));
-  width: 17px;
-  height: 22px;
-  border: 1px solid rgba(255,255,255,.38);
-  border-radius: 7px 7px 9px 9px;
-  background: linear-gradient(115deg, #fff 0%, #d7d0e5 35%, #aaa1bd 72%, #817991 100%);
-  box-shadow: 0 4px 9px rgba(0,0,0,.34), inset 0 1px 2px rgba(255,255,255,.88), inset 0 -2px 3px rgba(50,42,67,.16);
+  width: 19px;
+  height: 25px;
+  border: 1px solid rgba(255,255,255,.34);
+  border-radius: 8px 8px 10px 10px;
+  background: linear-gradient(110deg, #f8f5ff 0%, #d8d1e5 32%, #aaa1bd 72%, #817991 100%);
+  box-shadow: 0 3px 7px rgba(0,0,0,.27), inset 0 1px 2px rgba(255,255,255,.76), inset 0 -2px 3px rgba(50,42,67,.13);
   transform: translate(-50%, -50%) rotate(var(--pull-angle, 0deg));
-  transition: top .34s cubic-bezier(.18,.72,.2,1), left .34s cubic-bezier(.18,.72,.2,1), transform .34s cubic-bezier(.18,.72,.2,1), box-shadow .2s;
+  transition: top .52s cubic-bezier(.2,.78,.25,1.16), left .52s cubic-bezier(.2,.78,.25,1.16), transform .52s cubic-bezier(.2,.78,.25,1.16), box-shadow .2s;
 }
 .theme-pull-handle::before {
   content: "";
   position: absolute;
-  top: 4px;
-  left: 4px;
+  top: 5px;
+  left: 5px;
   width: 3px;
-  height: 10px;
+  height: 12px;
   border-radius: 3px;
-  background: rgba(255,255,255,.72);
+  background: rgba(255,255,255,.7);
 }
 .theme-pull-control:hover .theme-pull-handle {
-  box-shadow: 0 4px 11px rgba(0,0,0,.34), 0 0 11px var(--theme-accent, #a98bff), inset 0 1px 2px rgba(255,255,255,.88);
+  box-shadow: 0 3px 9px rgba(0,0,0,.29), 0 0 8px var(--theme-accent, #a98bff), inset 0 1px 2px rgba(255,255,255,.76);
 }
 .theme-pull-control.is-pulling .theme-pull-handle { transition: none; }
-.theme-light .theme-pull-rope-line { stroke: rgba(91,79,119,.82); }
-.theme-light .theme-pull-rope-shadow { stroke: rgba(50,40,75,.16); }
+.theme-light .theme-pull-rope-line { stroke: rgba(91,79,119,.78); }
+.theme-light .theme-pull-rope-shadow { stroke: rgba(50,40,75,.12); }
 .theme-light .theme-pull-handle {
-  border-color: rgba(74,57,119,.3);
-  background: linear-gradient(115deg, #fff 0%, #e8e1f3 42%, #bcb0d1 100%);
+  border-color: rgba(74,57,119,.26);
+  background: linear-gradient(110deg, #fff 0%, #e8e1f3 42%, #bcb0d1 100%);
 }
 .fullscreen-mode .theme-pull-control { display: none; }
 @media (max-width: 700px) {
   .theme-pull-control {
-    flex-basis: 32px;
-    width: 32px;
-    height: 68px;
-    margin-right: 13px;
+    flex-basis: 36px;
+    width: 36px;
+    height: 92px;
+    margin-right: 29px;
   }
-  .theme-pull-handle { top: calc(38px + var(--pull-distance, 0px)); }
+  .theme-pull-handle { top: calc(62px + var(--pull-distance, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .theme-pull-handle { transition: none; }
