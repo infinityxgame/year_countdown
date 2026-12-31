@@ -523,7 +523,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (clock) clearInterval(clock)
-  if (pullResetTimer) clearTimeout(pullResetTimer)
   document.removeEventListener('fullscreenchange', syncFullscreenState)
   window.removeEventListener('keydown', handleKeyboardShortcut)
 })
