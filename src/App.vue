@@ -57,7 +57,7 @@ function moveThemePull(event: PointerEvent): void {
   const deltaY = Math.max(-28, Math.min(110, event.clientY - pullStartY))
   pullOffsetX.value = deltaX
   pullDistance.value = deltaY
-  pullAngle.value = Math.atan2(deltaX, Math.max(18, 38 + deltaY)) * (180 / Math.PI)
+  pullAngle.value = -Math.atan2(deltaX, Math.max(18, 38 + deltaY)) * (180 / Math.PI)
 }
 
 function animatePullReturn(): void {
@@ -90,7 +90,7 @@ function animatePullReturn(): void {
 
     pullDistance.value = y
     pullOffsetX.value = x
-    pullAngle.value = Math.atan2(x, Math.max(18, 38 + y)) * (180 / Math.PI)
+    pullAngle.value = -Math.atan2(x, Math.max(18, 38 + y)) * (180 / Math.PI)
 
     if (Math.abs(y) > 0.12 || Math.abs(x) > 0.12 || Math.abs(velocityY) > 1 || Math.abs(velocityX) > 1) {
       pullAnimationFrame = requestAnimationFrame(frame)
