@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { languages, translations, type Language } from './i18n'
+import skillsNoteArrow from './images/skills-note-arrow.svg'
 
 type CountdownPart = {
   value: string
@@ -14,6 +15,8 @@ const pullDistance = ref(0)
 const pullOffsetX = ref(0)
 const pullAngle = ref(0)
 const pullActive = ref(false)
+const pullHintVisible = ref(true)
+let pullHintTimer: ReturnType<typeof setTimeout> | undefined
 let pullStartX = 0
 let pullStartY = 0
 let pullAnimationFrame = 0
@@ -41,6 +44,8 @@ function advanceTheme(): void {
 function startThemePull(event: PointerEvent): void {
   if (event.button !== 0) return
   event.preventDefault()
+  if (pullHintTimer) clearTimeout(pullHintTimer)
+  pullHintVisible.value = false
   if (pullAnimationFrame) cancelAnimationFrame(pullAnimationFrame)
   pullStartX = event.clientX
   pullStartY = event.clientY
@@ -99,6 +104,11 @@ function animatePullReturn(): void {
       pullDistance.value = 0
       pullOffsetX.value = 0
       pullAngle.value = 0
+      if (pullHintTimer) clearTimeout(pullHintTimer)
+      pullHintTimer = setTimeout(() => {
+        pullHintVisible.value = true
+        pullHintTimer = undefined
+      }, 1000)
     }
   }
 
@@ -120,7 +130,15 @@ function cancelThemePull(): void {
 
 function handleThemePullClick(event: MouseEvent): void {
   // Native keyboard activation produces detail=0; pointer activation is handled by dragging.
-  if (event.detail === 0) advanceTheme()
+  if (event.detail === 0) {
+    if (pullHintTimer) clearTimeout(pullHintTimer)
+    pullHintVisible.value = false
+    advanceTheme()
+    pullHintTimer = setTimeout(() => {
+      pullHintVisible.value = true
+      pullHintTimer = undefined
+    }, 1000)
+  }
 }
 
 const language = ref<Language>('en')
@@ -523,6 +541,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (clock) clearInterval(clock)
+  if (pullHintTimer) clearTimeout(pullHintTimer)
   document.removeEventListener('fullscreenchange', syncFullscreenState)
   window.removeEventListener('keydown', handleKeyboardShortcut)
 })
@@ -574,6 +593,10 @@ onUnmounted(() => {
             <path class="theme-pull-rope-line" :d="pullCordPath" />
           </svg>
           <span class="theme-pull-handle" aria-hidden="true"></span>
+          <span v-if="pullHintVisible && !pullActive" class="theme-pull-hint" aria-hidden="true">
+            <img :src="skillsNoteArrow" alt="" class="theme-pull-hint-arrow">
+            <span class="theme-pull-hint-label">{{ t.pullHint }}</span>
+          </span>
         </button>
         <button class="shortcuts-trigger" type="button" :aria-label="shortcuts.help" :title="shortcuts.help" @click="shortcutsOpen = true"><span aria-hidden="true">⌨</span></button>
         <button class="fullscreen-trigger" type="button" :aria-label="fullscreenLabel" :title="fullscreenLabel" @click="toggleFullscreen"><span aria-hidden="true">⛶</span></button>
