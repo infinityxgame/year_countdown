@@ -53,8 +53,8 @@ function startThemePull(event: PointerEvent): void {
 
 function moveThemePull(event: PointerEvent): void {
   if (!pullActive.value) return
-  const deltaX = Math.max(-42, Math.min(42, event.clientX - pullStartX))
-  const deltaY = Math.max(-12, Math.min(82, event.clientY - pullStartY))
+  const deltaX = Math.max(-90, Math.min(90, event.clientX - pullStartX))
+  const deltaY = Math.max(-28, Math.min(110, event.clientY - pullStartY))
   pullOffsetX.value = deltaX
   pullDistance.value = deltaY
   pullAngle.value = Math.atan2(deltaX, Math.max(18, 38 + deltaY)) * (180 / Math.PI)
