@@ -16,7 +16,6 @@ const pullAngle = ref(0)
 const pullActive = ref(false)
 let pullStartX = 0
 let pullStartY = 0
-let pullResetTimer: ReturnType<typeof setTimeout> | undefined
 let pullAnimationFrame = 0
 
 const themeCycle: ThemeName[] = ['violet', 'ocean', 'rose', 'light']
@@ -42,7 +41,6 @@ function advanceTheme(): void {
 function startThemePull(event: PointerEvent): void {
   if (event.button !== 0) return
   event.preventDefault()
-  if (pullResetTimer) clearTimeout(pullResetTimer)
   if (pullAnimationFrame) cancelAnimationFrame(pullAnimationFrame)
   pullStartX = event.clientX
   pullStartY = event.clientY
@@ -64,19 +62,37 @@ function moveThemePull(event: PointerEvent): void {
 
 function animatePullReturn(): void {
   if (pullAnimationFrame) cancelAnimationFrame(pullAnimationFrame)
-  const startDistance = pullDistance.value
-  const startX = pullOffsetX.value
-  const startAngle = pullAngle.value
-  const startedAt = performance.now()
-  const duration = 520
+
+  // The pull stores tension in the cord. A damped spring releases that
+  // tension, producing stronger and longer rebounds for deeper pulls.
+  let y = pullDistance.value
+  let x = pullOffsetX.value
+  let velocityY = 0
+  let velocityX = 0
+  let previousTime = performance.now()
+  const stiffness = 190
+  const damping = 13
+  const horizontalStiffness = 165
+  const horizontalDamping = 14
 
   const frame = (time: number) => {
-    const progress = Math.min(1, (time - startedAt) / duration)
-    const eased = 1 - Math.pow(1 - progress, 3)
-    pullDistance.value = startDistance * (1 - eased)
-    pullOffsetX.value = startX * (1 - eased)
-    pullAngle.value = startAngle * (1 - eased)
-    if (progress < 1) {
+    const elapsed = Math.min((time - previousTime) / 1000, 0.032)
+    previousTime = time
+    const steps = Math.max(1, Math.ceil(elapsed / (1 / 120)))
+    const step = elapsed / steps
+
+    for (let i = 0; i < steps; i += 1) {
+      velocityY += (-stiffness * y - damping * velocityY) * step
+      velocityX += (-horizontalStiffness * x - horizontalDamping * velocityX) * step
+      y += velocityY * step
+      x += velocityX * step
+    }
+
+    pullDistance.value = y
+    pullOffsetX.value = x
+    pullAngle.value = Math.atan2(x, Math.max(18, 38 + y)) * (180 / Math.PI)
+
+    if (Math.abs(y) > 0.12 || Math.abs(x) > 0.12 || Math.abs(velocityY) > 1 || Math.abs(velocityX) > 1) {
       pullAnimationFrame = requestAnimationFrame(frame)
     } else {
       pullAnimationFrame = 0
@@ -88,7 +104,6 @@ function animatePullReturn(): void {
 
   pullAnimationFrame = requestAnimationFrame(frame)
 }
-
 function finishThemePull(): void {
   if (!pullActive.value) return
   const completed = pullDistance.value >= 20 || Math.abs(pullOffsetX.value) >= 30
