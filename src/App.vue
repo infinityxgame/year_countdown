@@ -20,6 +20,18 @@ let pullResetTimer: ReturnType<typeof setTimeout> | undefined
 
 const themeCycle: ThemeName[] = ['violet', 'ocean', 'rose', 'light']
 
+// The SVG rope ends at the exact center of the grab handle.
+// Two bezier sections give it a soft, slightly wavy silhouette while dragging.
+const pullCordPath = computed(() => {
+  const endX = 55 + pullOffsetX.value
+  const endY = 47 + pullDistance.value
+  const sway = Math.max(3, Math.min(15, Math.abs(pullOffsetX.value) * 0.22 + pullDistance.value * 0.07))
+  const direction = pullOffsetX.value === 0 ? 1 : Math.sign(pullOffsetX.value)
+  const midX = 55 + pullOffsetX.value * 0.48 + direction * sway
+  const midY = endY * 0.52
+  return `M 55 0 C ${55 - direction * sway * 0.45} ${endY * 0.2}, ${midX - sway} ${endY * 0.38}, ${midX} ${midY} S ${endX + direction * sway * 0.35} ${endY * 0.83}, ${endX} ${endY}`
+})
+
 function advanceTheme(): void {
   const currentIndex = themeCycle.indexOf(theme.value)
   theme.value = themeCycle[(currentIndex + 1) % themeCycle.length]
@@ -64,6 +76,8 @@ function cancelThemePull(): void {
   pullActive.value = false
   pullResetTimer = setTimeout(() => {
     pullDistance.value = 0
+    pullOffsetX.value = 0
+    pullAngle.value = 0
   }, 180)
 }
 
@@ -511,7 +525,7 @@ onUnmounted(() => {
           type="button"
           :aria-label="shortcuts.themes"
           :title="shortcuts.themes"
-          :style="{ '--pull-distance': `${pullDistance}px`, '--pull-x': `${pullOffsetX}px`, '--pull-angle': `${pullAngle}deg`, '--pull-length': `${42 + pullDistance}px` }"
+          :style="{ '--pull-distance': `${pullDistance}px`, '--pull-x': `${pullOffsetX}px`, '--pull-angle': `${pullAngle}deg` }"
           @pointerdown="startThemePull"
           @pointermove="moveThemePull"
           @pointerup="finishThemePull"
@@ -519,7 +533,10 @@ onUnmounted(() => {
           @lostpointercapture="cancelThemePull"
           @click="handleThemePullClick"
         >
-          <span class="theme-pull-string" aria-hidden="true"></span>
+          <svg class="theme-pull-rope" viewBox="0 0 110 130" aria-hidden="true">
+            <path class="theme-pull-rope-shadow" :d="pullCordPath" />
+            <path class="theme-pull-rope-line" :d="pullCordPath" />
+          </svg>
           <span class="theme-pull-handle" aria-hidden="true"></span>
         </button>
         <button class="shortcuts-trigger" type="button" :aria-label="shortcuts.help" :title="shortcuts.help" @click="shortcutsOpen = true"><span aria-hidden="true">⌨</span></button>
