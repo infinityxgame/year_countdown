@@ -555,7 +555,7 @@ onUnmounted(() => {
           @lostpointercapture="cancelThemePull"
           @click="handleThemePullClick"
         >
-          <svg class="theme-pull-rope" viewBox="0 0 110 130" aria-hidden="true">
+          <svg class="theme-pull-rope" viewBox="0 0 110 200" aria-hidden="true">
             <path class="theme-pull-rope-shadow" :d="pullCordPath" />
             <path class="theme-pull-rope-line" :d="pullCordPath" />
           </svg>
