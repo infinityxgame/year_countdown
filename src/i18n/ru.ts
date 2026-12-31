@@ -23,6 +23,7 @@ const messages = {
   "ocean": "Электрический синий",
   "rose": "Малиновый",
   "light": "Светлая"
+  "pullHint": "ПОТЯНИ МЕНЯ"
 } as const
 
 export default messages
