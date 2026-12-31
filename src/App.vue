@@ -10,6 +10,55 @@ type CountdownPart = {
 const now = ref(new Date())
 type ThemeName = 'violet' | 'ocean' | 'rose' | 'light'
 const theme = ref<ThemeName>('violet')
+const pullDistance = ref(0)
+const pullActive = ref(false)
+let pullStartY = 0
+let pullResetTimer: ReturnType<typeof setTimeout> | undefined
+
+const themeCycle: ThemeName[] = ['violet', 'ocean', 'rose', 'light']
+
+function advanceTheme(): void {
+  const currentIndex = themeCycle.indexOf(theme.value)
+  theme.value = themeCycle[(currentIndex + 1) % themeCycle.length]
+}
+
+function startThemePull(event: PointerEvent): void {
+  if (event.button !== 0) return
+  event.preventDefault()
+  if (pullResetTimer) clearTimeout(pullResetTimer)
+  pullStartY = event.clientY
+  pullDistance.value = 0
+  pullActive.value = true
+  ;(event.currentTarget as HTMLButtonElement).setPointerCapture(event.pointerId)
+}
+
+function moveThemePull(event: PointerEvent): void {
+  if (!pullActive.value) return
+  pullDistance.value = Math.max(0, Math.min(58, event.clientY - pullStartY))
+}
+
+function finishThemePull(): void {
+  if (!pullActive.value) return
+  const completed = pullDistance.value >= 24
+  pullActive.value = false
+  if (completed) advanceTheme()
+  pullResetTimer = setTimeout(() => {
+    pullDistance.value = 0
+  }, 180)
+}
+
+function cancelThemePull(): void {
+  if (!pullActive.value) return
+  pullActive.value = false
+  pullResetTimer = setTimeout(() => {
+    pullDistance.value = 0
+  }, 180)
+}
+
+function handleThemePullClick(event: MouseEvent): void {
+  // Native keyboard activation produces detail=0; pointer activation is handled by dragging.
+  if (event.detail === 0) advanceTheme()
+}
 
 const language = ref<Language>('en')
 const languageMenuOpen = ref(false)
@@ -411,6 +460,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (clock) clearInterval(clock)
+  if (pullResetTimer) clearTimeout(pullResetTimer)
   document.removeEventListener('fullscreenchange', syncFullscreenState)
   window.removeEventListener('keydown', handleKeyboardShortcut)
 })
@@ -443,6 +493,23 @@ onUnmounted(() => {
         <span>{{ t.brand.split(' ')[0] }}<span class="brand-light">{{ t.brand.split(' ')[1] }}</span></span>
       </a>
       <div class="header-actions">
+        <button
+          class="theme-pull-control"
+          :class="{ 'is-pulling': pullActive }"
+          type="button"
+          :aria-label="shortcuts.themes"
+          :title="shortcuts.themes"
+          :style="{ '--pull-distance': `${pullDistance}px`, '--pull-length': `${34 + pullDistance}px` }"
+          @pointerdown="startThemePull"
+          @pointermove="moveThemePull"
+          @pointerup="finishThemePull"
+          @pointercancel="cancelThemePull"
+          @lostpointercapture="cancelThemePull"
+          @click="handleThemePullClick"
+        >
+          <span class="theme-pull-string" aria-hidden="true"></span>
+          <span class="theme-pull-handle" aria-hidden="true"></span>
+        </button>
         <button class="shortcuts-trigger" type="button" :aria-label="shortcuts.help" :title="shortcuts.help" @click="shortcutsOpen = true"><span aria-hidden="true">⌨</span></button>
         <button class="fullscreen-trigger" type="button" :aria-label="fullscreenLabel" :title="fullscreenLabel" @click="toggleFullscreen"><span aria-hidden="true">⛶</span></button>
         <div class="language-picker">
