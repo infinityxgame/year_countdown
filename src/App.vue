@@ -630,6 +630,10 @@ onUnmounted(() => {
         </div>
       </div>
 
+    <nav class="theme-rail" :aria-label="t.themes">
+      <button v-for="option in [{ id: 'violet', label: t.violet, color: '#a98bff' }, { id: 'ocean', label: t.ocean, color: '#69baff' }, { id: 'rose', label: t.rose, color: '#ff6687' }, { id: 'light', label: t.light, color: '#f1eff8' }]" :key="option.id" type="button" :class="['theme-dot', { active: theme === option.id }]" :style="{ '--dot-color': option.color }" :aria-label="option.label" :aria-pressed="theme === option.id" @click="theme = option.id as ThemeName"><span></span></button>
+    </nav>
+
       <div class="countdown-intro">
         <p class="countdown-kicker">{{ t.nextChapter }}</p>
       </div>
@@ -680,10 +684,6 @@ onUnmounted(() => {
         </template>
       </section>
     </section>
-
-    <nav class="theme-rail" :aria-label="t.themes">
-      <button v-for="option in [{ id: 'violet', label: t.violet, color: '#a98bff' }, { id: 'ocean', label: t.ocean, color: '#69baff' }, { id: 'rose', label: t.rose, color: '#ff6687' }, { id: 'light', label: t.light, color: '#f1eff8' }]" :key="option.id" type="button" :class="['theme-dot', { active: theme === option.id }]" :style="{ '--dot-color': option.color }" :aria-label="option.label" :aria-pressed="theme === option.id" @click="theme = option.id as ThemeName"><span></span></button>
-    </nav>
 
     <div v-if="shortcutsOpen" class="shortcuts-overlay" role="presentation" @click.self="shortcutsOpen = false">
       <section class="shortcuts-modal" role="dialog" aria-modal="true" :aria-labelledby="'shortcuts-title'">
