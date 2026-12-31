@@ -1,16 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="63" height="60" viewBox="45 45 63 60">
-  <defs>
-    <marker id="arrowhead" markerWidth="1" markerHeight="1" refX="0" refY="0" orient="auto" markerUnits="strokeWidth" viewBox="0 0 1 1" overflow="visible">
-      <path d="M 0,0 -2.5,2.5 6.25,0 -2.5,-2.5 Z" fill="context-stroke"/>
-    </marker>
-  </defs>
   <path
-    d="M 50.314181,50.314181 C 50.314181,94.99007 98.431213,51.71341 98.429024,96.072745"
+    d="M 50.3,50.3 C 50.3,95 98.4,51.7 98.4,96.1"
     fill="none"
     stroke="#ffffff"
-    stroke-width="0.628361"
+    stroke-width="1.45"
     stroke-linecap="round"
-    stroke-dasharray="2.51345 2.51345"
-    marker-end="url(#arrowhead)"
+    stroke-linejoin="round"
+    stroke-dasharray="4 3"
+  />
+  <path
+    d="M 92.2,88.2 L 98.4,98.5 L 104.5,88.2"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="2.1"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   />
 </svg>
